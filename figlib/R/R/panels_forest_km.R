@@ -135,7 +135,7 @@ fl_km <- function(data, time = "time", event = "event", group = "group", at = NU
   d <- data.frame(t = as.numeric(data[[time]]), e = as.numeric(data[[event]]),
                   g = factor(as.character(data[[group]]), levels = lev))
   d <- d[stats::complete.cases(d), ]
-  fit <- survival::survfit(survival::Surv(t, e) ~ g, data = d)
+  fit <- survival::survfit(survival::Surv(t, e) ~ g, data = d, conf.type = "log-log")  # log-log limits, as in Python
   st <- rep(sub("^g=", "", names(fit$strata)), fit$strata)
   cur <- data.frame(g = st, t = fit$time, s = fit$surv, lo = fit$lower, hi = fit$upper)
   cur <- rbind(data.frame(g = lev, t = 0, s = 1, lo = 1, hi = 1), cur)

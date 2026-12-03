@@ -10,6 +10,7 @@ need anyone to look at the PNGs).
 from __future__ import annotations
 
 import html
+import shutil
 import sys
 import warnings
 from pathlib import Path
@@ -86,6 +87,9 @@ main{max-width:1280px;margin:auto;padding:16px}.note{color:var(--muted);margin:0
 figure{margin:0}figcaption{font-size:12px;color:var(--muted);margin-bottom:4px}
 .img{background:#fff;border:1px solid var(--line);border-radius:6px;min-height:120px;display:flex;
 align-items:center;justify-content:center}.img img{max-width:100%;display:block}
+.src{font-size:12px;margin:-4px 0 8px}.src span{color:var(--muted);word-break:break-all}
+.src.j{color:#2e7d32}.src.s{color:#b26a00}
+.ex{margin:0 0 24px}.ex h2{font-size:18px;margin:8px 0}.ex .card{margin-bottom:16px}
 .ph{color:#888;font-size:12px;padding:16px;text-align:center}
 code{display:block;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);
 border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:6px;overflow-x:auto;
@@ -104,6 +108,17 @@ if(!document.getElementById(start))start='nejm';show(start);
 """
 
 
+def _source_line(journal, panel):
+    rows = [r for r in panels.style_source(panel, journal)] if panel in panels.PANELS else []
+    if not rows:
+        return ""
+    _, _, impl, src = rows[0]
+    if impl == "journal":
+        return (f'<p class="src j">From the lab\'s {journal.upper()} paper code: '
+                f'<span>{html.escape(src)}</span></p>')
+    return '<p class="src s">Shared layout (no paper in this journal drew this panel yet)</p>'
+
+
 def _card(journal, panel, py_call, r_call):
     py, r = f"python/{journal}/{panel}.png", f"R/{journal}/{panel}.png"
 
@@ -111,9 +126,35 @@ def _card(journal, panel, py_call, r_call):
         return (f'<figure><figcaption>{who}</figcaption><div class="img">'
                 f'<img src="{src}" alt="{panel} ({who}, {journal})" loading="lazy" '
                 f'onerror="missing(this)"></div></figure>')
-    return (f'<div class="card"><h3>{panel}</h3><div class="pair">{fig(py, "Python")}'
+    return (f'<div class="card"><h3>{panel}</h3>{_source_line(journal, panel)}'
+            f'<div class="pair">{fig(py, "Python")}'
             f'{fig(r, "R")}</div><code>{html.escape(py_call)}</code>'
             f'<code>{html.escape(r_call)}</code></div>')
+
+
+EXEMPLARS = GALLERY.parent / "exemplars"
+
+
+def _exemplars(journal):
+    """Copy each paper exemplar's PNGs into the gallery and return its cards."""
+    out = []
+    for d in sorted(EXEMPLARS.glob(f"{journal}__*")):
+        dest = GALLERY / "exemplars" / d.name
+        dest.mkdir(parents=True, exist_ok=True)
+        figs = []
+        for name, who in (("figure_py.png", "Python"), ("figure_r.png", "R")):
+            if (d / name).exists():
+                shutil.copy2(d / name, dest / name)
+                figs.append(f'<figure><figcaption>{who}</figcaption><div class="img"><img '
+                            f'src="exemplars/{d.name}/{name}" loading="lazy" onerror="missing(this)">'
+                            f'</div></figure>')
+        readme = (d / "README.md").read_text(encoding="utf-8").splitlines() if (d / "README.md").exists() else []
+        blurb = next((l for l in readme if l.strip() and not l.startswith("#")), "")
+        out.append(f'<div class="card"><h3>{html.escape(d.name.split("__", 1)[1])}</h3>'
+                   f'<p class="src"><span>{html.escape(blurb)}</span></p><div class="pair">{"".join(figs)}</div>'
+                   f'<code>{"   ".join(f"figlib/exemplars/{d.name}/{f.name}" for f in sorted(d.glob("figure.*")) if f.suffix in (".py", ".R"))}</code></div>')
+    return (f'<div class="ex"><h2>Figures from our papers, rebuilt on demo data</h2>{"".join(out)}</div>'
+            if out else "")
 
 
 def write_index(journals):
@@ -125,8 +166,10 @@ def write_index(journals):
         cards = [_card(j, p, call_string(p, "python"), call_string(p, "r")) for p in panels.PANELS]
         cards.append(_card(j, "composite", "figlib.tag_panels(fig, axes)  # km, volcano, violin, love",
                            "fl_compose(list(p1, p2, p3, p4), ncol = 2)"))
-        sections.append(f'<section id="{j}" hidden><p class="note">{html.escape(prof["notes"])}'
-                        f'</p><div class="grid">{"".join(cards)}</div></section>')
+        n_j = sum(1 for r in panels.style_source(journal=j) if r[2] == "journal")
+        sections.append(f'<section id="{j}" hidden><p class="note">{html.escape(prof["notes"])} '
+                        f'<b>{n_j} of {len(panels.PANELS)}</b> panels use this journal\'s own paper code.</p>'
+                        f'{_exemplars(j)}<h2>Panels</h2><div class="grid">{"".join(cards)}</div></section>')
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>figlib gallery</title><style>{CSS}</style></head><body>'

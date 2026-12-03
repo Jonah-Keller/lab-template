@@ -41,7 +41,7 @@ fl_gallery_panels <- function(journal) {
   surv <- .demo("survival"); sg <- .demo("subgroups"); cont <- .demo("continuous")
   de <- .demo("diffexp"); bal <- .demo("balance"); ps <- .demo("propensity")
   sp <- .demo("spline"); traj <- .demo("trajectory"); ord <- .demo("ordinal")
-  cons <- .demo("consort")
+  cons <- .demo("consort"); pred <- .demo("prediction")
   sg$group[is.na(sg$group)] <- ""
   means <- do.call(rbind, lapply(split(cont$y, cont$group), function(v) {
     se <- stats::sd(v) / sqrt(length(v))
@@ -78,7 +78,9 @@ fl_gallery_panels <- function(journal) {
                       "single", 60),
     grotta = list(fl_grotta(ord, "group", "category", "proportion",
                             xlab = "Patients (%)", journal = j), "double", 45),
-    consort = list(fl_consort(fl_consort_steps(cons), journal = j), "single", 80)
+    consort = list(fl_consort(fl_consort_steps(cons), journal = j), "single", 80),
+    roc = list(fl_roc(pred, score = c("score", "score_simple"), journal = j), "single", 75),
+    calibration = list(fl_calibration(pred, journal = j), "single", 80)
   )
 }
 

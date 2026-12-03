@@ -83,3 +83,12 @@ pd.DataFrame([{"step": 1, "label": "Patients screened", "n": 1240, "reason": "",
               {"step": 2, "label": "", "n": "", "reason": "No follow-up", "excluded": 600},
               {"step": 3, "label": "Analysed", "n": 400, "reason": "", "excluded": ""}]).to_csv(OUT / "consort.csv", index=False)
 print("demo data written to", OUT)
+
+# prediction: outcome with two risk scores and a predicted probability (ROC / calibration)
+k = 600
+lin = rng.normal(0, 1, k)
+outcome = rng.binomial(1, 1 / (1 + np.exp(-(lin - 0.6))))
+pd.DataFrame({"outcome": outcome, "score": (lin + rng.normal(0, 0.6, k)).round(3),
+              "score_simple": (lin + rng.normal(0, 1.4, k)).round(3),
+              "prob": (1 / (1 + np.exp(-(0.9 * lin - 0.5)))).round(4),
+              "cohort": rng.choice(["Development", "Validation"], k)}).to_csv(OUT / "prediction.csv", index=False)

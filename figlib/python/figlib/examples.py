@@ -43,6 +43,8 @@ EXAMPLES = {
     "grotta": dict(data="ordinal", layout="double", height=45,
                    kw=dict(group="group", category="category", proportion="proportion")),
     "consort": dict(data="consort", layout="single", height=90, kw=dict()),
+    "roc": dict(data="prediction", layout="single", height=75, kw=dict(score=["score", "score_simple"])),
+    "calibration": dict(data="prediction", layout="single", height=80, kw=dict()),
 }
 
 

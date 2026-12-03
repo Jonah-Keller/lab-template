@@ -43,9 +43,15 @@ Common arguments (all panels): `data`, `journal=None` (None = active profile), `
 | Restricted cubic spline (dose-response) | `spline` | `fl_spline` | `x, estimate, lower, upper, ref=None, hist=None` |
 | Trajectory over time with CI band | `trajectory` | `fl_trajectory` | `time, estimate, lower, upper, group` |
 | Grotta / ordinal stacked bars | `grotta` | `fl_grotta` | `group, category, proportion` |
+| ROC curves (AUC in legend) | `roc` | `fl_roc` | `outcome, score (one column or several), group=None, ci=False, labels=None, digits=3` |
+| Calibration | `calibration` | `fl_calibration` | `outcome, prob, group=None, bins=10, smooth=True, hist=True` |
 | CONSORT / cohort flow | `consort` | `fl_consort` | `steps` (list of `{label, n, excluded: [{reason, n}]}`) |
 
 Python may add NEJM-only blocks from `nejm_plots` (broken y axis, "Difference at" brackets) under `figlib.nejm`.
+
+## 3b. Each journal draws with its own papers' code
+
+A panel call goes to the journal's own version when one exists: `figlib/python/figlib/styles/<journal>/` and `figlib/R/R/style_<journal>_*.R`, ported from the figure code of the lab's papers in that journal (see `docs/PORTING.md`). Otherwise it falls back to the shared layout. `panels.style_source()` / `fl_style_source()` list which version you get and the source file. The shared layouts stay reachable as `panels.shared["km"]` / `fl_km_shared()`. Whole multi-panel figures from the papers, rebuilt on demo data, are in `figlib/exemplars/<journal>__<paper>/`.
 
 ## 4. Composition and saving
 

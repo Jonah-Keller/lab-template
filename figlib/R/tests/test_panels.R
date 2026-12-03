@@ -56,7 +56,8 @@ check("unknown journal errors", inherits(try(fl_journal("lancet"), silent = TRUE
 # ---- every panel x journal builds and saves ---------------------------------------------
 out <- file.path(tempdir(), "figlib_tests")
 expected <- c("forest", "km", "violin", "boxdot", "scatter_fit", "bar_ci", "estimates", "dumbbell",
-              "volcano", "heatmap", "love", "ps_mirror", "spline", "trajectory", "grotta", "consort")
+              "volcano", "heatmap", "love", "ps_mirror", "spline", "trajectory", "grotta", "consort",
+              "roc", "calibration")
 for (j in names(.fl_profiles())) {
   fl_use_journal(j)
   panels <- suppressWarnings(fl_gallery_panels(j))
