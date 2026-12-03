@@ -1,122 +1,170 @@
-# style_jama_km.R: JAMA cumulative-incidence / Kaplan-Meier panel with a number-at-risk table.
+# style_jama_km.R: JAMA Kaplan-Meier / cumulative-incidence panel with a boxed legend and a
+# number-at-risk table.
 #
-# Ported from ~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R (km_curve,
-# km_risk_table) and analysis/producers/02_fig_km.R (curve over table, heights 5 : 1.3), 2026-12-03.
-# Changes: estimates come from patient-level data with survival::survfit (Greenwood variance,
-# log-log limits, the same estimator as figlib's Python kaplan_meier) instead of exported step
-# curves; any number of groups; survival is drawn when cumulative_incidence = FALSE (the paper only
-# drew 1 - S); sizes scale from the source's base_size 11 to the profile's.
-# Kept: percent scale, 0.7 step lines with 12% bands, no legend but a "A vs B" title in the arm
-# colours (ggtext when installed, else a bottom legend), x expansion shared by curve and table,
-# risk table with bold arm names right-aligned left of time 0 and counts in thousands when any
-# count reaches 10,000.
+# Ported from ~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (km_panel), layout from
+# ~/NeuroVERT/glp1-sah-v10/analysis/producers/01_figures_jama.py (km_figure), 2026-12-03. It
+# replaces the earlier port of trinetx-cohort-template figure_helpers.R (km_curve, km_risk_table),
+# so that R matches the Python version (figlib/python/figlib/styles/jama/_km.py, km).
+# Changes: estimates come from patient-level data with survival::survfit (product limit, Greenwood
+# variance, log(-log) limits, as the paper's exported curves and figlib's Python kaplan_meier);
+# survival is drawn when cumulative_incidence = FALSE (the paper only drew 1 - S); the risk table
+# is a second patchwork panel sharing the x axis, with its labels in the y-axis label column (the
+# paper placed them at a fixed offset left of the axes); the zoom inset is a patchwork inset.
+# Kept from the paper: percent scale, step lines 1.8 pt with mitred joins, 13% CI bands, light
+# horizontal gridlines at every y tick, outward 3.5 pt ticks, boxed one-row legend above the plot,
+# optional zoom inset with the blue accent, left-aligned "No. at risk" block in plain black with
+# JAMA number spacing. cumulative_events = TRUE adds a second "Cumulative events" block in the same
+# layout (the paper had none).
 
 fl_km_jama <- function(data, time = "time", event = "event", group = "group", at = NULL, ci = TRUE,
                        risk_table = TRUE, cumulative_events = FALSE, show_p = FALSE,
                        ylab = "Survival probability", cumulative_incidence = FALSE,
-                       journal = NULL, palette = NULL, xlab = "Time", title = NULL) {
+                       journal = NULL, palette = NULL, xlab = "Time", title = NULL,
+                       conf = 0.95, annotation = NULL, inset = FALSE, inset_ylim = NULL,
+                       risk_label = "No. at risk") {
+  # JAMA-only arguments: conf, annotation (text in the upper-left corner, e.g. the HR), inset (zoom
+  # inset of the lower y range, blue accent), inset_ylim, risk_label. show_p adds the log-rank P to
+  # the annotation in JAMA format.
   prof <- fl_journal(journal)
-  S <- .FL_JAMA_SIZES; k <- .fl_jama_k(prof); bs <- prof$base_size; fam <- prof$font
+  P <- .FL_JAMA_PT; h <- .fl_jama_house(prof); fs <- prof$base_size; fam <- prof$font
   lev <- .fl_levels(data[[group]])
   d <- data.frame(t = as.numeric(data[[time]]), e = as.numeric(data[[event]]),
                   g = factor(as.character(data[[group]]), levels = lev))
   d <- d[stats::complete.cases(d), ]
-  fit <- survival::survfit(survival::Surv(t, e) ~ g, data = d, conf.type = "log-log")
-  st <- rep(sub("^g=", "", names(fit$strata)), fit$strata)
-  cur <- data.frame(g = st, t = fit$time, s = fit$surv, lo = fit$lower, hi = fit$upper)
-  cur <- rbind(data.frame(g = lev, t = 0, s = 1, lo = 1, hi = 1), cur)
-  cur$lo[is.na(cur$lo)] <- cur$s[is.na(cur$lo)]; cur$hi[is.na(cur$hi)] <- cur$s[is.na(cur$hi)]
-  if (cumulative_incidence) cur <- transform(cur, s = 1 - s, lo = 1 - hi, hi = 1 - lo)
-  cur[c("s", "lo", "hi")] <- cur[c("s", "lo", "hi")] * 100
   if (identical(ylab, "Survival probability"))
-    ylab <- if (cumulative_incidence) "Cumulative incidence (%)" else "Survival (%)"
-  cur$g <- factor(cur$g, levels = lev)
-  cur <- cur[order(cur$g, cur$t), ]
-  cols <- .fl_jama_arm_cols(prof, lev, palette)
+    ylab <- if (cumulative_incidence) "Cumulative incidence, %" else "Survival, %"
+  cols <- .fl_jama_arm_cols(prof, lev, palette, first = "slate")
   tmax <- max(d$t)
-  at <- at %||% { b <- pretty(c(0, tmax), 5); b[b <= tmax] }
-  xlim <- c(0, max(at))
-  cur <- cur[cur$t <= xlim[2], ]
-  x_expand <- ggplot2::expansion(mult = c(0.05, 0.08))      # RISK_X_EXPAND
-  ymax <- if (cumulative_incidence) max(c(cur$s, if (ci) cur$hi), na.rm = TRUE) * 1.15 else 100
+  if (is.null(at)) { at <- pretty(c(0, tmax), 6); at <- at[at >= 0 & at <= tmax * 1.02] }
+  xmax <- if (at[length(at)] >= tmax * 0.9) at[length(at)] else tmax
 
-  has_md <- requireNamespace("ggtext", quietly = TRUE)
-  auto_title <- is.null(title)
-  if (auto_title) {
-    title <- if (has_md) paste(sprintf("<span style='color:%s'>**%s**</span>", cols, lev), collapse = " vs ")
-             else paste(lev, collapse = " vs ")
+  fit <- survival::survfit(survival::Surv(t, e) ~ g, data = d, conf.type = "log-log", conf.int = conf)
+  st <- factor(rep(sub("^g=", "", names(fit$strata)), fit$strata), levels = lev)
+  raw <- data.frame(g = st, t = fit$time, s = fit$surv, lo = fit$lower, hi = fit$upper)
+  # each arm from (0, 1), truncated at xmax and carried flat to it (figlib _truncate)
+  cur <- do.call(rbind, lapply(lev, function(g) {
+    x <- raw[raw$g == g & raw$t <= xmax, , drop = FALSE]
+    x <- rbind(data.frame(g = g, t = 0, s = 1, lo = 1, hi = 1), x)
+    x$lo[is.na(x$lo)] <- x$s[is.na(x$lo)]; x$hi[is.na(x$hi)] <- x$s[is.na(x$hi)]
+    if (x$t[nrow(x)] < xmax) x <- rbind(x, transform(x[nrow(x), ], t = xmax))
+    x
+  }))
+  tf <- function(v) if (cumulative_incidence) (1 - v) * 100 else v * 100
+  cur <- data.frame(g = factor(cur$g, levels = lev), t = cur$t, s = tf(cur$s),
+                    lo = if (cumulative_incidence) tf(cur$hi) else tf(cur$lo),
+                    hi = if (cumulative_incidence) tf(cur$lo) else tf(cur$hi))
+  ymax <- max(c(cur$s, if (ci) cur$hi), na.rm = TRUE)
+  if (cumulative_incidence) {
+    step <- .fl_jama_nice_step(ymax * 1.12 / 5)
+    top <- ceiling(ymax * 1.12 / step) * step
+    yticks <- round(seq(0, top + step / 2, by = step), 6); yticks <- yticks[yticks <= top]
+  } else {
+    top <- 100; yticks <- seq(0, 100, 20)
   }
+
   p <- ggplot2::ggplot(cur, ggplot2::aes(.data$t, .data$s, colour = .data$g))
   if (ci) {
-    # the source's ribbon ran through exported daily points; at event times it must be stepped
-    band <- do.call(rbind, lapply(split(cur, cur$g), function(x) data.frame(
-      g = x$g[1], t = .fl_step(x$t, x$lo)$t, lo = .fl_step(x$t, x$lo)$y, hi = .fl_step(x$t, x$hi)$y)))
+    band <- do.call(rbind, lapply(split(cur, cur$g), function(x) {
+      a <- .fl_step(x$t, x$lo); b <- .fl_step(x$t, x$hi)
+      data.frame(g = x$g[1], t = a$t, lo = a$y, hi = b$y)
+    }))
     band$g <- factor(band$g, levels = lev)
     p <- p + ggplot2::geom_ribbon(data = band, ggplot2::aes(x = .data$t, ymin = .data$lo,
                                                             ymax = .data$hi, fill = .data$g),
-                                  inherit.aes = FALSE, alpha = S$km_band_alpha, colour = NA)
+                                  inherit.aes = FALSE, alpha = P$km_band_alpha, colour = NA,
+                                  show.legend = FALSE)
   }
-  p <- p + ggplot2::geom_step(linewidth = S$km_lw, direction = "hv") +
-    ggplot2::scale_colour_manual(values = cols, name = NULL, aesthetics = c("colour", "fill")) +
-    ggplot2::scale_x_continuous(limits = xlim, breaks = at, expand = x_expand) +
-    ggplot2::scale_y_continuous(limits = c(0, max(ymax, 0.1)), expand = ggplot2::expansion(c(0.01, 0))) +
+  p <- p + ggplot2::geom_step(linewidth = .fl_jama_lw(P$km_lw), direction = "hv", linejoin = "mitre") +
+    ggplot2::scale_colour_manual(values = cols, name = NULL, aesthetics = c("colour", "fill"),
+                                 breaks = lev) +
+    ggplot2::guides(colour = ggplot2::guide_legend(
+      nrow = 1, override.aes = list(linewidth = .fl_jama_lw(P$km_legend_handle_lw)))) +
+    ggplot2::scale_x_continuous(limits = c(0, xmax), breaks = at, labels = .fl_jama_fmt_tick(at),
+                                expand = c(0, 0)) +
+    ggplot2::scale_y_continuous(limits = c(0, top), breaks = yticks, labels = .fl_jama_fmt_tick(yticks),
+                                expand = c(0, 0)) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(x = xlab, y = ylab, title = title) +
-    ggplot2::theme_classic(base_size = bs, base_family = fam) +
-    ggplot2::theme(axis.line = ggplot2::element_line(linewidth = S$km_axis_lw, colour = "black"),
-                   axis.ticks = ggplot2::element_line(colour = "black"),
-                   axis.text = ggplot2::element_text(size = bs, colour = "black"),
-                   axis.title.x = ggplot2::element_text(size = bs, margin = ggplot2::margin(t = 6 * k)),
-                   axis.title.y = ggplot2::element_text(size = bs, margin = ggplot2::margin(r = 4 * k)),
-                   legend.position = if (auto_title && has_md) "none" else "bottom",
-                   plot.margin = ggplot2::margin(6 * k, 16 * k, 2 * k, 6 * k))
-  ttl <- if (auto_title && has_md)
-    ggtext::element_markdown(hjust = 0.5, size = bs, family = fam, margin = ggplot2::margin(b = 4 * k))
-  else ggplot2::element_text(hjust = if (auto_title) 0.5 else 0, size = bs, face = "bold",
-                             margin = ggplot2::margin(b = 4 * k))
-  p <- p + ggplot2::theme(plot.title = ttl)
+    .fl_jama_open_theme(prof, fs) +
+    ggplot2::theme(
+      panel.grid.major.y = ggplot2::element_line(colour = h$km_grid, linewidth = .fl_jama_lw(P$km_grid_lw)),
+      legend.position = "top", legend.justification = "left", legend.location = "panel",
+      legend.direction = "horizontal",
+      legend.background = ggplot2::element_rect(fill = "white", colour = h$legend_edge,
+                                                linewidth = .fl_jama_lw(P$axis_lw)),
+      legend.margin = ggplot2::margin(0.5 * fs, 0.5 * fs, 0.5 * fs, 0.5 * fs),
+      legend.box.spacing = grid::unit(0.5 * fs, "pt"),
+      legend.key = ggplot2::element_blank(),
+      legend.key.width = grid::unit(2.6 * fs, "pt"), legend.key.height = grid::unit(fs, "pt"),
+      legend.key.spacing.x = grid::unit(2.0 * fs, "pt"),
+      legend.text = ggplot2::element_text(size = fs, margin = ggplot2::margin(l = 0.8 * fs)),
+      plot.title = ggplot2::element_text(face = "bold", size = fs + 1, hjust = 0,
+                                         margin = ggplot2::margin(b = 0.5 * fs)),
+      plot.title.position = "panel")
+
+  note <- if (!is.null(annotation)) annotation else character(0)
   if (show_p && length(lev) > 1) {
     sd <- survival::survdiff(survival::Surv(t, e) ~ g, data = d)
     pv <- stats::pchisq(sd$chisq, df = length(lev) - 1, lower.tail = FALSE)
-    p <- p + ggplot2::annotate("text", x = xlim[1] + 0.03 * diff(xlim),
-                               y = if (cumulative_incidence) ymax * 0.95 else 8,
-                               label = paste("Log-rank", fmt_p(pv, prof)), hjust = 0,
-                               size = .fl_txt(prof), family = fam)
+    note <- c(note, paste("Log-rank", fmt_p(pv, prof)))
+  }
+  if (length(note)) {
+    p <- p + ggplot2::annotate("text", x = 0.03 * xmax, y = if (cumulative_incidence) 0.95 * top else 0.05 * top,
+                               label = paste(note, collapse = "\n"), hjust = 0,
+                               vjust = if (cumulative_incidence) 1 else 0, lineheight = 1.3,
+                               size = .fl_jama_tsz(fs - 0.5), family = fam)
+  }
+  if (inset) {
+    iy <- inset_ylim %||% c(0, top / 4)
+    p <- p + ggplot2::annotate("segment", x = 0, xend = 0, y = iy[1], yend = iy[2], colour = h$blue,
+                               linewidth = .fl_jama_lw(1.6))
+    ins <- ggplot2::ggplot(cur, ggplot2::aes(.data$t, .data$s, colour = .data$g)) +
+      ggplot2::geom_step(linewidth = .fl_jama_lw(P$km_lw), direction = "hv", linejoin = "mitre",
+                         show.legend = FALSE) +
+      ggplot2::scale_colour_manual(values = cols) +
+      ggplot2::scale_x_continuous(breaks = at, labels = .fl_jama_fmt_tick(at), expand = c(0, 0)) +
+      ggplot2::scale_y_continuous(expand = c(0, 0)) +
+      ggplot2::coord_cartesian(xlim = c(0, xmax), ylim = iy) +
+      .fl_jama_open_theme(prof, fs - 1.5, tick_len = 3) +
+      ggplot2::theme(axis.title = ggplot2::element_blank(),
+                     axis.line.y = ggplot2::element_line(colour = h$blue, linewidth = .fl_jama_lw(1.3)),
+                     axis.ticks.y = ggplot2::element_line(colour = h$blue, linewidth = .fl_jama_lw(P$axis_lw)),
+                     axis.text.y = ggplot2::element_text(colour = h$blue, size = fs - 1.5),
+                     plot.background = ggplot2::element_blank(), plot.margin = ggplot2::margin(0, 0, 0, 0))
+    p <- p + patchwork::inset_element(ins, left = 0.52, bottom = 0.55, right = 0.90, top = 0.91)
   }
   if (!risk_table) return(p)
 
+  # number at risk: bold block title, plain arm names, counts centred on the x ticks
   sm <- summary(fit, times = at, extend = TRUE)
   rc <- data.frame(arm = sub("^g=", "", as.character(sm$strata)), time = sm$time, n = sm$n.risk,
                    ev = sm$n.event)
-  rc$y <- -match(rc$arm, lev)
-  big <- max(rc$n, na.rm = TRUE) >= 10000
-  rc$lab <- if (big) formatC(floor(rc$n / 100) / 10, format = "f", digits = 1)
-            else format(rc$n, big.mark = ",", trim = TRUE)
-  if (cumulative_events) {
-    rc$cum <- stats::ave(rc$ev, rc$arm, FUN = cumsum)
-    rc$lab <- sprintf("%s (%s)", rc$lab, rc$cum)
+  blocks <- list(list(label = risk_label, val = function(x) x$n))
+  if (cumulative_events) blocks[[2]] <- list(label = "Cumulative events",
+                                             val = function(x) stats::ave(x$ev, x$arm, FUN = cumsum))
+  rows <- character(0); bold <- logical(0); cells <- list(); y <- 0
+  for (b in blocks) {
+    y <- y + 1; rows <- c(rows, b$label); bold <- c(bold, TRUE)
+    v <- b$val(rc)
+    for (a in lev) {
+      y <- y + 1; rows <- c(rows, a); bold <- c(bold, FALSE)
+      k <- rc$arm == a
+      cells[[length(cells) + 1]] <- data.frame(x = rc$time[k], y = -y, label = .fl_jama_n(v[k]))
+    }
   }
-  off <- diff(range(at)) * S$km_label_gap_frac
-  labs_df <- data.frame(x = min(at) - off, y = -seq_along(lev), arm = lev)
-  rt_title <- paste0(if (big) "No. at risk (thousands)" else "No. at risk",
-                     if (cumulative_events) " (cumulative events)" else "")
-  p_r <- ggplot2::ggplot(rc, ggplot2::aes(.data$time, .data$y)) +
-    ggplot2::geom_text(ggplot2::aes(label = .data$lab), size = .fl_txt(prof), hjust = 0.5, family = fam) +
-    ggplot2::geom_text(data = labs_df, ggplot2::aes(.data$x, .data$y, label = .data$arm),
-                       inherit.aes = FALSE, hjust = 1, fontface = "bold", size = .fl_txt(prof),
-                       family = fam) +
-    ggplot2::scale_x_continuous(breaks = at, expand = x_expand) +
-    ggplot2::scale_y_continuous(limits = c(-length(lev) - 0.7, -0.3), expand = c(0, 0)) +
-    ggplot2::coord_cartesian(xlim = range(at), clip = "off") +
-    ggplot2::labs(title = rt_title) +
-    ggplot2::theme_classic(base_size = bs, base_family = fam) +
-    ggplot2::theme(plot.title.position = "plot",
-                   plot.title = ggplot2::element_text(face = "bold", hjust = 0, size = bs,
-                                                      margin = ggplot2::margin(b = 2)),
-                   axis.text = ggplot2::element_blank(), axis.title = ggplot2::element_blank(),
-                   axis.ticks = ggplot2::element_blank(), axis.line = ggplot2::element_blank(),
-                   panel.grid = ggplot2::element_blank(),
-                   plot.margin = ggplot2::margin(2, 10 * k, 2, S$km_left_margin_pt * k))
-  h <- S$km_heights
+  cells <- do.call(rbind, cells); n_rows <- length(rows)
+  ylabs <- as.expression(lapply(seq_len(n_rows), function(i)
+    if (bold[i]) bquote(bold(.(rows[i]))) else rows[i]))
+  p_r <- ggplot2::ggplot(cells, ggplot2::aes(.data$x, .data$y, label = .data$label)) +
+    ggplot2::geom_text(size = .fl_jama_tsz(fs - 0.5), family = fam, hjust = 0.5) +
+    ggplot2::scale_x_continuous(limits = c(0, xmax), breaks = at, expand = c(0, 0)) +
+    ggplot2::scale_y_continuous(limits = c(-n_rows - 0.5, -0.5), breaks = -seq_len(n_rows),
+                                labels = ylabs, expand = c(0, 0)) +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::theme_void(base_family = fam) +
+    ggplot2::theme(axis.text.y = ggplot2::element_text(size = fs - 0.5, colour = "black", hjust = 0,
+                                                       margin = ggplot2::margin(r = 6)),
+                   plot.margin = ggplot2::margin(fs * 1.2, 4, 2, 4))
   patchwork::wrap_plots(p, p_r, ncol = 1,
-                        heights = c(h[1], h[2] * (length(lev) + 0.7) / 2.7))
+                        heights = grid::unit(c(1, n_rows * fs * P$km_risk_row), c("null", "pt")))
 }

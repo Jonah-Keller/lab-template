@@ -19,6 +19,6 @@ are used.
     .venv/bin/python figlib/exemplars/jama__glp1_sah/figure.py   # -> figure_py.pdf / .png
     Rscript figlib/exemplars/jama__glp1_sah/figure.R             # -> figure_r.pdf / .png
 
-The R version uses the R JAMA KM, which is ported from the lab's R template
-(trinetx-cohort-template `km_curve`). Its arm key is therefore a legend under the plot, and its
-risk-table names are bold and right-aligned. See `../jama__trinetx_cohort/`.
+The R version uses the R JAMA KM, which since 2026-12-03 is ported from the same glp1-sah
+`jama_templates.py` code as Python (`km_panel`), so both draw the boxed legend above the plot and
+the plain, left-aligned risk-table names.

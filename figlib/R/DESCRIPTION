@@ -10,4 +10,4 @@ License: MIT
 Encoding: UTF-8
 Depends: R (>= 4.1)
 Imports: ggplot2 (>= 3.5.0), patchwork, survival, yaml, grDevices, graphics, stats, utils, grid
-Suggests: ggrepel, ragg, testthat
+Suggests: ggrepel, ragg, systemfonts, testthat

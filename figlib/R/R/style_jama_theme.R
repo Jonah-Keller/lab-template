@@ -1,46 +1,108 @@
 # style_jama_theme.R: JAMA house palette, sizes and theme shared by the style_jama_*.R panels.
 #
-# Ported from ~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R (theme_slate,
-# RISK_X_EXPAND, default point colour) and ~/NeuroVERT/trinetx-cohort-template/analysis/producers/
-# 06_efig_consort.R (BOX_FILL, BORDER, ARROW), with the Python house colours from
-# ~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (JAMA dict), 2026-12-03.
+# Ported from ~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (JAMA dict, _text_width_in,
+# _wrap, _nice_step, _fmt_tick, _jama_n), mirroring figlib/python/figlib/styles/jama/_theme.py
+# (HOUSE, SIZES), and from ~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R
+# (theme_slate, default exposure colour; used by fl_estimates_jama), 2026-12-03.
 # Changes: colours are constants here (written as rgb() because figlib's tests forbid hex literals
 # in R/*.R; they belong in the `jama` block of figlib/journals.yaml as `house:`, and a `house:`
-# mapping in the profile already overrides them); font and base size come from the profile; the
-# source drew at base_size 11-12 on a 7.25-inch canvas, so point sizes and margins are scaled by
-# base_size / 11.
+# mapping in the profile already overrides them); font and base size come from the profile.
+# .FL_JAMA_PT holds the glp1 constants in points (as the Python SIZES) for km, forest, love and
+# consort; .FL_JAMA_SIZES keeps the trinetx/NfL ggplot sizes of the other panels, scaled by
+# base_size / 11. The KM grid colour is `km_grid` here (Python `grid`), because R's `grid` is the
+# theme_slate grid used by the other panels.
 
 .fl_jama_rgb <- function(r, g, b) grDevices::rgb(r, g, b, maxColorValue = 255)
 
 # ---- palette ------------------------------------------------------------------------------------
 .FL_JAMA_HOUSE <- list(
-  exposure   = .fl_jama_rgb(74, 107, 142),   # trinetx default exposure / forest point colour
-  slate      = .fl_jama_rgb(61, 77, 89),     # glp1 first-named arm
+  exposure   = .fl_jama_rgb(74, 107, 142),   # trinetx default exposure colour (estimates)
+  slate      = .fl_jama_rgb(61, 77, 89),     # glp1 first-named arm, forest markers, after dots
   orange     = .fl_jama_rgb(217, 150, 58),   # glp1 comparator arm
-  box_fill   = .fl_jama_rgb(232, 237, 241),  # trinetx CONSORT BOX_FILL
-  border     = .fl_jama_rgb(89, 89, 89),     # trinetx CONSORT BORDER
-  arrow      = .fl_jama_rgb(64, 64, 64),     # trinetx CONSORT ARROW
+  blue       = .fl_jama_rgb(59, 169, 225),   # glp1 KM zoom-inset accent
+  km_grid    = .fl_jama_rgb(220, 220, 220),  # glp1 KM horizontal gridlines (Python HOUSE grid)
+  box_fill   = .fl_jama_rgb(232, 237, 243),  # glp1 CONSORT boxes
+  box_edge   = .fl_jama_rgb(142, 155, 168),  # glp1 CONSORT box edge
+  connector  = .fl_jama_rgb(154, 163, 172),  # glp1 CONSORT arrows and lines
+  ci         = .fl_jama_rgb(138, 138, 138),  # glp1 forest CI lines
+  rowline    = .fl_jama_rgb(213, 213, 213),  # glp1 forest row rules
+  rule       = .fl_jama_rgb(34, 34, 34),     # glp1 forest header rule
+  null       = .fl_jama_rgb(85, 85, 85),     # glp1 forest null line
+  legend_edge = .fl_jama_rgb(51, 51, 51),    # glp1 KM boxed legend
   threshold  = .fl_jama_rgb(184, 134, 11),   # Love plot 0.1 line (darkgoldenrod)
+  before     = .fl_jama_rgb(102, 102, 102),  # Love plot before-matching circle edge
+  segment    = .fl_jama_rgb(204, 204, 204),  # Love plot before-after connector
+  ygrid      = .fl_jama_rgb(238, 238, 238),  # Love plot row grid
   spline     = .fl_jama_rgb(43, 76, 126),    # NfL RCS curve
   fit        = "grey15",                     # research-letter pooled fit
-  grid       = "grey93"
+  grid       = "grey93"                      # theme_slate grid (estimates, fits)
 )
 
-# ---- sizes (ggplot linewidth / point size units, as in the source) -------------------------------
+# ---- sizes (ggplot linewidth / point size units, as in the trinetx and NfL sources) -------------
 .FL_JAMA_SIZES <- list(
   source_base = 11,
-  km_lw = 0.7, km_band_alpha = 0.12, km_axis_lw = 0.6, km_heights = c(5, 1.3),
-  km_label_gap_frac = 0.18, km_left_margin_pt = 105,
-  forest_seg_lw = 0.6, forest_point = 3.4, forest_null_lw = 0.5, forest_rule_lw = 0.5,
-  forest_widths = c(1.1, 1),
   grouped_dodge = 0.55, grouped_point = 2.3, grouped_err_lw = 0.55, grouped_null_lw = 0.3,
-  love_point = 1.6, love_seg_lw = 0.3, love_thr_lw = 0.4,
-  consort_lw = 0.5, consort_box_lw = 0.8, consort_line_sp = 3.2, consort_radius_mm = 2.5,
   density_lw = 0.45, density_alpha = 0.35,
   scatter_alpha = 0.75, fit_alpha = 0.18, group_fit_alpha = 0.14,
   spline_lw = 0.9, spline_alpha = 0.12, spline_null_lw = 0.45, spline_rug_alpha = 0.06,
   spline_rug_size = 0.55
 )
+
+# ---- sizes in points: the glp1 paper's constants, mirroring SIZES in the Python _theme.py -------
+# (km, forest, love and consort follow the Python port; convert with .fl_jama_lw / .fl_jama_pts)
+.FL_JAMA_PT <- list(
+  km_lw = 1.8, km_band_alpha = 0.13, km_grid_lw = 0.8, km_tick_len = 3.5, km_legend_handle_lw = 3.0,
+  km_risk_row = 1.9, axis_lw = 0.8,
+  forest_ms = 5.2, forest_ci_lw = 1.0, forest_null_lw = 0.9, forest_rule_lw = 0.9, forest_row_lw = 0.7,
+  forest_major_tick = 7.0, forest_minor_tick = 4.0,
+  consort_lw = 0.9, consort_pad_in = 0.09, consort_gap_in = 0.17, consort_line = 1.38,
+  love_s = 14, love_lw = 0.8, love_seg_lw = 0.7, love_grid_lw = 0.5
+)
+
+# points -> ggplot linewidth; points -> text size (mm); marker width in points -> point size
+.fl_jama_lw <- function(pt) pt / (ggplot2::.pt * 72.27 / 96)
+.fl_jama_tsz <- function(pt) pt / ggplot2::.pt
+.fl_jama_stroke <- function(pt) pt * 96 / 72.27 * 2 / ggplot2::.stroke
+# R draws pch 21/22 at 0.75 x fontsize, and ggplot's fontsize is size * .pt + stroke * .stroke / 2
+.fl_jama_pts <- function(width_pt, stroke = 0.5) max(0.1, (width_pt / 0.75 - stroke * ggplot2::.stroke / 2) / ggplot2::.pt)
+
+# Text width in inches (glp1 _text_width_in): systemfonts when installed, else 0.52 em per character.
+.fl_jama_text_w <- function(prof, s, size, bold = FALSE) {
+  s <- as.character(s)
+  if (!length(s)) return(numeric(0))
+  if (requireNamespace("systemfonts", quietly = TRUE)) {
+    w <- tryCatch(systemfonts::string_width(s, family = prof$font, size = size, res = 720,
+                                            weight = if (bold) "bold" else "normal") / 720,
+                  error = function(e) NULL)
+    if (!is.null(w)) return(as.numeric(w))
+  }
+  nchar(s) * size * (if (bold) 0.56 else 0.52) / 72
+}
+
+# glp1 _wrap: greedy word wrap to a width in inches.
+.fl_jama_wrap <- function(prof, s, width_in, size, bold = FALSE) {
+  out <- character(0)
+  for (para in strsplit(as.character(s), "\n")[[1]]) {
+    line <- ""
+    for (w in strsplit(para, " ", fixed = TRUE)[[1]]) {
+      trial <- trimws(paste(line, w))
+      if (nzchar(line) && .fl_jama_text_w(prof, trial, size, bold) > width_in) {
+        out <- c(out, line); line <- w
+      } else line <- trial
+    }
+    out <- c(out, line)
+  }
+  out
+}
+
+# glp1 _nice_step and _fmt_tick.
+.fl_jama_nice_step <- function(raw) {
+  if (raw <= 0) return(1)
+  mag <- 10^floor(log10(raw))
+  for (m in c(1, 2, 2.5, 5, 10)) if (raw <= m * mag) return(m * mag)
+  10 * mag
+}
+.fl_jama_fmt_tick <- function(v) sprintf("%g", as.numeric(v))
 
 .fl_jama_house <- function(prof) utils::modifyList(.FL_JAMA_HOUSE, prof$house %||% list())
 
@@ -78,6 +140,20 @@
   th
 }
 
+# The paper's open axes (glp1 style_open): 0.8 pt lines, outward ticks, black text, no grid.
+.fl_jama_open_theme <- function(prof, fs, tick_len = .FL_JAMA_PT$km_tick_len) {
+  lw <- .fl_jama_lw(.FL_JAMA_PT$axis_lw)
+  ggplot2::theme_classic(base_size = fs, base_family = prof$font) +
+    ggplot2::theme(
+      axis.line = ggplot2::element_line(colour = "black", linewidth = lw),
+      axis.ticks = ggplot2::element_line(colour = "black", linewidth = lw),
+      axis.ticks.length = grid::unit(tick_len, "pt"),
+      axis.text = ggplot2::element_text(size = fs, colour = "black"),
+      axis.title.x = ggplot2::element_text(size = fs, colour = "black", margin = ggplot2::margin(t = 4)),
+      axis.title.y = ggplot2::element_text(size = fs, colour = "black", margin = ggplot2::margin(r = 6)),
+      plot.margin = ggplot2::margin(4, 8, 2, 4))
+}
+
 # Log-axis ticks: the papers' ladder (HR_TICKS 0.25-4, glp1 0.5/0.7/1/1.5/2) widened to the data.
 .fl_jama_log_ticks <- function(lo, hi) {
   ladder <- c(0.1, 0.2, 0.25, 0.5, 0.7, 1, 1.5, 2, 3, 4, 5, 10, 20)
@@ -97,11 +173,11 @@
 # defined yet, write to the same registry it uses (zz_dispatch.R keeps an existing .fl_sources).
 local({
   srcs <- c(
-    km = "~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R (km_curve, km_risk_table); layout from analysis/producers/02_fig_km.R",
-    forest = "~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R (jama_forest); Favors labels from ~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (forest_plot)",
+    km = "~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (km_panel); layout from ~/NeuroVERT/glp1-sah-v10/analysis/producers/01_figures_jama.py (km_figure)",
+    forest = "~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (forest_plot); limits and columns from ~/NeuroVERT/glp1-sah-v10/analysis/producers/01_figures_jama.py (forest_figure)",
     estimates = "~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R (jama_grouped_forest)",
-    consort = "~/NeuroVERT/trinetx-cohort-template/analysis/producers/06_efig_consort.R (box and arrow layer)",
-    love = "~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R (love_plot)",
+    consort = "~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (consort_panel, _draw_box)",
+    love = "~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (love_panel)",
     ps_mirror = "~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (density_panel; ported from Python; an overlay, not a mirror)",
     scatter_fit = "~/ELab/CTE-BU/analysis/letter_figure.py (panel_a, panel_b, line_band; ported from Python)",
     spline = "~/ELab/NfL_Ophthalmic_UKB/analysis/ukb/13_nfl_ophthalmic_outcomes/01_nfl_ophthalmic.Rmd (rcs_plots chunk)"

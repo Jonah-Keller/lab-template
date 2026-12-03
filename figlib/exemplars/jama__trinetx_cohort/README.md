@@ -20,3 +20,7 @@ the template's studies are used.
 
 The Python version uses the Python JAMA KM, which is ported from glp1-sah `jama_templates.py`.
 It keys the arms with a boxed legend as well as the title.
+
+Since 2026-12-03 the R panels also follow the glp1-sah JAMA code (`jama_templates.py`) to match
+Python, so `figure_r.png` now shows the boxed legend and plain risk table rather than this
+composer's coloured title and bold right-aligned arm names.

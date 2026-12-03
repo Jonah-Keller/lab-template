@@ -54,42 +54,76 @@ sp <- .demo("spline"); cons <- .demo("consort")
 
 # ---- structural features of the paper's layouts ---------------------------------------------------
 km <- fl_km(surv, journal = "jama")
-check("km: curve over a risk table (patchwork, 5 : 1.3)", inherits(km, "patchwork") &&
-        abs(km$patches$layout$heights[1] / km$patches$layout$heights[2] - 5 / 1.3) < 1)
-rt <- km[[2]]
-check("km: bold arm names left of time 0 in the risk table",
-      any(vapply(rt$layers, function(l) identical(l$aes_params$fontface, "bold"), TRUE)) &&
-        min(ggplot2::layer_data(rt, 2)$x) < 0)
-check("km: no legend, arm-coloured title", identical(km[[1]]$theme$legend.position, "none") ||
-        !requireNamespace("ggtext", quietly = TRUE))
-check("km: percent scale", max(ggplot2::layer_data(km[[1]], 2)$y) > 1)
-ci <- fl_km(surv, cumulative_incidence = TRUE, show_p = TRUE, cumulative_events = TRUE, journal = "jama")
-check("km: cumulative incidence + log-rank P", builds(ci) &&
-        any(grepl("^Log-rank P", unlist(lapply(ci[[1]]$layers, function(l) l$aes_params$label)))))
+pk <- km[[1]]; rt <- km[[2]]
+check("km: boxed legend above the plot", inherits(km, "patchwork") &&
+        identical(pk$theme$legend.position, "top") &&
+        identical(pk$theme$legend.background$colour, H$legend_edge))
+at_km <- ggplot2::layer_data(rt, 1)
+n_arms <- length(unique(surv$group)); n_at <- length(unique(at_km$x))
+rt_labs <- rt$scales$get_scales("y")$labels
+check("km: risk table is title + plain arm names + one count per arm and time",
+      length(rt_labs) == 1 + n_arms && nrow(at_km) == n_arms * n_at &&
+        is.call(rt_labs[[1]]) && all(vapply(rt_labs[-1], is.character, TRUE)) &&
+        identical(rt$theme$axis.text.y$colour, "black"))
+check("km: percent scale to 100", identical(pk$scales$get_scales("y")$limits, c(0, 100)))
+ci <- fl_km(surv, cumulative_incidence = TRUE, show_p = TRUE, cumulative_events = TRUE,
+            journal = "jama")
+ci_main <- ci[[1]]
+check("km: cumulative incidence, log-rank P, cumulative events block", builds(ci) &&
+        ci_main$labels$y == "Cumulative incidence, %" &&
+        any(grepl("^Log-rank P", unlist(lapply(ci_main$layers, function(l) l$aes_params$label)))) &&
+        any(vapply(ci[[2]]$scales$get_scales("y")$labels, function(l) identical(deparse(l), 'bold("Cumulative events")'), TRUE)))
+ins <- fl_km(surv, cumulative_incidence = TRUE, inset = TRUE, journal = "jama")
+check("km: zoom inset", builds(ins) && inherits(ins[[1]], "inset_patch"))
 
-fo <- fl_forest(sg, n = "n", group = "group", journal = "jama")
-check("forest: table + forest (widths 1.1 : 1)", inherits(fo, "patchwork") &&
-        isTRUE(all.equal(fo$patches$layout$widths, c(1.1, 1))))
-pf <- fo[[2]]
-check("forest: filled squares (shape 22) and a dotted null line",
-      any(vapply(pf$layers, function(l) identical(l$aes_params$shape, 22), TRUE)) &&
-        any(vapply(pf$layers, function(l) identical(l$aes_params$linetype, "dotted"), TRUE)))
-check("forest: no row striping (no rect layers)", !any(geoms(fo[[1]]) %in% c("GeomRect", "GeomTile")))
-check("forest: no text columns, linear", builds(fl_forest(sg, text_cols = FALSE, log = FALSE, ref = 0,
-                                                         favours = NULL, journal = "jama")))
+fo <- fl_forest(sg, n = "n", group = "group",
+                favours = c("Favours treatment", "Favours control"), journal = "jama")
+check("forest: text table + forest", inherits(fo, "patchwork"))
+pt <- fo[[1]]; pf <- fo[[2]]
+hdr_txt <- unlist(lapply(pt$layers, function(l) as.character(l$data$label)))
+check("forest: Subgroup, No. and HR (95% CI) headers",
+      all(c("Subgroup", "No.", "HR (95% CI)") %in% hdr_txt))
+sq <- Filter(function(l) identical(l$aes_params$shape, 22), pf$layers)
+check("forest: one slate square per estimate",
+      length(sq) == 1 && nrow(pf$data) == sum(!is.na(sg$estimate)) && sq[[1]]$aes_params$colour == H$slate)
+check("forest: no row striping (no rect layers)", !any(c(geoms(pt), geoms(pf)) %in% c("GeomRect", "GeomTile")))
+dot <- Filter(function(l) identical(l$aes_params$linetype, "13"), pf$layers)
+check("forest: one dotted null line running into the header",
+      length(dot) == 1 && dot[[1]]$data$y > 0)
+check("forest: bold Favors label in the header",
+      any(vapply(pf$layers, function(l) identical(l$aes_params$label, "Favours treatment") &&
+                   identical(l$aes_params$fontface, "bold"), TRUE)))
+gh <- transform(sg, h = seq_len(nrow(sg)) %% 2 == 0)
+fh <- fl_forest(gh, group = "group", hollow = "h", journal = "jama")
+check("forest: hollow rows get open squares",
+      sum(ggplot2::layer_data(fh[[2]], 3)$fill == "white") == sum(gh$h))
+f2 <- fl_forest(sg, text_cols = FALSE, favours = NULL, journal = "jama")
+check("forest: no text columns, one y label per row", builds(f2) &&
+        length(f2$scales$get_scales("y")$labels) == nrow(sg))
+check("forest: linear", builds(fl_forest(sg, text_cols = FALSE, log = FALSE, ref = 0,
+                                         favours = NULL, journal = "jama")))
 
 co <- fl_consort(cons, journal = "jama")
 n_steps <- length(fl_consort_steps(cons))
 n_ex <- sum(vapply(fl_consort_steps(cons)[-n_steps], function(s) length(s$excluded) > 0, TRUE))
-check("consort: one rounded box per step and per exclusion",
-      sum(geoms(co) == "GeomCustomAnn") == n_steps + n_ex)
+rect_l <- Filter(function(l) inherits(l$geom, "GeomRect"), co$layers)
+check("consort: one pale box per step and per exclusion",
+      length(rect_l) == 1 && nrow(rect_l[[1]]$data) == n_steps + n_ex &&
+        rect_l[[1]]$aes_params$fill == H$box_fill)
+arms <- list(list(label = "Exposed", n = 200, excluded = list(list(reason = "Lost", n = 5)),
+                  analyzed = list(label = "Analyzed", n = 195)),
+             list(label = "Comparator", n = 200, excluded = list(list(reason = "Lost", n = 4)),
+                  analyzed = list(label = "Analyzed", n = 196)))
+co2 <- fl_consort(cons, journal = "jama", arms = arms)
+check("consort: two arms under one matched-cohort ellipse",
+      builds(co2) && sum(geoms(co2) == "GeomPolygon") == 1)
 
 lv <- fl_love(bal, journal = "jama")
 check("love: no legend, gold dashed threshold, open-then-filled points",
       identical(lv$theme$legend.position, "none") &&
         any(vapply(lv$layers, function(l) identical(l$aes_params$colour, H$threshold), TRUE)) && builds(lv))
-check("love: rows sorted by imbalance before", identical(levels(ggplot2::layer_data(lv, 3)$y) %||%
-        as.character(levels(lv$data$char)), as.character(bal$covariate[order(abs(bal$smd_before))])))
+check("love: rows sorted by imbalance before", identical(levels(lv$data$char),
+        as.character(bal$covariate[order(abs(bal$smd_before))])))
 
 pm <- fl_ps_mirror(psd, journal = "jama")
 check("ps_mirror: percentage overlay (no negative half)", pm$labels$y == "Patients, %" &&

@@ -1,7 +1,7 @@
 """JAMA covariate balance (Love plot) and propensity-score distribution panels.
 
 love: ported from ~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (love_panel),
-2026-12-03 (the R twin is trinetx-cohort-template figure_helpers.R love_plot). Changes: columns
+2026-12-03 (the R twin follows the same source). Changes: columns
 from a DataFrame; sizes follow the profile font. Kept: rows sorted by imbalance before matching,
 dashed dark-gold 0.1 line, grey connector from after to before, open grey circles before and
 slate dots after, faint row grid, no y ticks, x from just left of 0, no legend (the papers name

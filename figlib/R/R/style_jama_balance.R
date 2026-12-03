@@ -1,11 +1,13 @@
 # style_jama_balance.R: JAMA Love plot and propensity-score distribution panels.
 #
-# fl_love_jama: ported from ~/NeuroVERT/trinetx-cohort-template/analysis/helpers/figure_helpers.R
-# (love_plot), 2026-12-03. Changes: columns from a data frame instead of the baseline manifest;
-# sizes scaled to the profile; `threshold` and the contract's x label (the source wrote
-# "|Standardized mean difference|"). Kept: rows sorted by |SMD| before matching, dashed dark-gold
-# threshold line, grey connector, open grey circles before and filled dots after in the exposure
-# colour, x from 0 to at least 0.45, theme_slate grid, no legend (legend = TRUE adds one).
+# fl_love_jama: ported from ~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py (love_panel),
+# 2026-12-03. It replaces the earlier port of trinetx-cohort-template figure_helpers.R (love_plot),
+# so that R matches the Python version (figlib/python/figlib/styles/jama/_balance.py, love).
+# Changes: columns from a data frame; text sizes follow the profile font; `absolute = FALSE`
+# draws signed SMDs with the threshold on both sides. Kept: rows sorted by imbalance before
+# matching, dashed dark-gold 0.1 line, grey connector from after to before, open grey circles
+# before and slate dots after, faint row grid, no y ticks, x from just left of 0, no legend (the
+# papers name the markers in the caption; legend = TRUE adds one in the lower right).
 #
 # fl_ps_mirror_jama: ported from ~/NeuroVERT/glp1-sah-v10/analysis/jama/jama_templates.py
 # (density_panel), 2026-12-03 (Python only; this is the R port). The lab's JAMA papers overlaid
@@ -16,35 +18,51 @@
 fl_love_jama <- function(data, covariate = "covariate", smd_before = "smd_before",
                          smd_after = "smd_after", threshold = 0.1, journal = NULL, palette = NULL,
                          xlab = "Absolute standardized mean difference", ylab = NULL, title = NULL,
-                         labels = c("Before matching", "After matching"), legend = FALSE) {
+                         labels = c("Before matching", "After matching"), legend = FALSE,
+                         absolute = TRUE) {
   prof <- fl_journal(journal)
-  S <- .FL_JAMA_SIZES; k <- .fl_jama_k(prof); h <- .fl_jama_house(prof)
-  point_col <- if (!is.null(palette)) unname(unlist(palette))[1] else h$exposure
-  df <- data.frame(char = as.character(data[[covariate]]), before = abs(as.numeric(data[[smd_before]])),
-                   after = abs(as.numeric(data[[smd_after]])))
-  df <- df[!is.na(df$before), ]
-  df <- df[order(df$before), ]
+  P <- .FL_JAMA_PT; h <- .fl_jama_house(prof); fs <- prof$base_size
+  col <- if (!is.null(palette)) unname(unlist(palette))[1] else h$slate
+  f <- if (absolute) abs else identity
+  df <- data.frame(char = as.character(data[[covariate]]), before = f(as.numeric(data[[smd_before]])),
+                   after = f(as.numeric(data[[smd_after]])))
+  df <- df[order(df$before), ]                     # stable: least imbalanced at the bottom
   df$char <- factor(df$char, levels = unique(df$char))
   long <- rbind(data.frame(char = df$char, x = df$before, when = labels[1]),
                 data.frame(char = df$char, x = df$after, when = labels[2]))
   long$when <- factor(long$when, levels = labels)
+  xmax <- max(0.3, max(abs(df$before), na.rm = TRUE) * 1.08)
+  stroke <- .fl_jama_stroke(P$love_lw)
   p <- ggplot2::ggplot(df)
-  if (!is.null(threshold)) p <- p + ggplot2::geom_vline(xintercept = threshold, linetype = "22",
-                                                        colour = h$threshold, linewidth = S$love_thr_lw)
+  if (!is.null(threshold)) {
+    thr <- if (absolute) threshold else c(-threshold, threshold)
+    p <- p + ggplot2::geom_vline(xintercept = thr, linetype = "32", colour = h$threshold,
+                                 linewidth = .fl_jama_lw(P$love_lw))
+  }
   p + ggplot2::geom_segment(ggplot2::aes(y = .data$char, yend = .data$char, x = .data$after,
-                                         xend = .data$before), colour = "grey80", linewidth = S$love_seg_lw) +
-    ggplot2::geom_point(data = long, ggplot2::aes(x = .data$x, y = .data$char, shape = .data$when,
-                                                  fill = .data$when, colour = .data$when),
-                        size = S$love_point * k * 1.4) +
-    ggplot2::scale_shape_manual(values = stats::setNames(c(21, 21), labels), name = NULL) +
-    ggplot2::scale_fill_manual(values = stats::setNames(c("white", point_col), labels), name = NULL) +
-    ggplot2::scale_colour_manual(values = stats::setNames(c("grey45", point_col), labels), name = NULL) +
-    ggplot2::scale_x_continuous(limits = c(0, max(0.45, max(df$before, na.rm = TRUE) * 1.05))) +
+                                         xend = .data$before), colour = h$segment,
+                            linewidth = .fl_jama_lw(P$love_seg_lw)) +
+    ggplot2::geom_point(data = long, ggplot2::aes(x = .data$x, y = .data$char, fill = .data$when,
+                                                  colour = .data$when),
+                        shape = 21, stroke = stroke, size = .fl_jama_pts(sqrt(P$love_s), stroke)) +
+    ggplot2::scale_fill_manual(values = stats::setNames(c("white", col), labels), name = NULL) +
+    ggplot2::scale_colour_manual(values = stats::setNames(c(h$before, col), labels), name = NULL) +
+    ggplot2::scale_x_continuous(limits = c(if (absolute) -0.03 * xmax else -xmax, xmax),
+                                expand = c(0, 0)) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(title = title, x = xlab, y = ylab) +
-    .fl_jama_theme(prof) +
-    ggplot2::theme(plot.title = ggplot2::element_text(face = "bold"),
-                   legend.position = if (legend) "bottom" else "none",
-                   plot.margin = ggplot2::margin(4 * k, 14 * k, 4 * k, 4 * k))
+    .fl_jama_open_theme(prof, fs, tick_len = 3) +
+    ggplot2::theme(axis.text.x = ggplot2::element_text(size = fs - 0.5, colour = "black"),
+                   axis.text.y = ggplot2::element_text(size = fs - 1, colour = "black"),
+                   axis.ticks.y = ggplot2::element_blank(),
+                   panel.grid.major.y = ggplot2::element_line(colour = h$ygrid,
+                                                              linewidth = .fl_jama_lw(P$love_grid_lw)),
+                   plot.title = ggplot2::element_text(face = "bold", size = fs + 0.5, hjust = 0),
+                   plot.title.position = "panel",
+                   legend.position = if (legend) "inside" else "none",
+                   legend.position.inside = c(0.98, 0.02), legend.justification.inside = c(1, 0),
+                   legend.text = ggplot2::element_text(size = fs - 1),
+                   legend.background = ggplot2::element_blank(), legend.key = ggplot2::element_blank())
 }
 
 fl_ps_mirror_jama <- function(data, ps = "ps", treatment = "treatment", journal = NULL, palette = NULL,
