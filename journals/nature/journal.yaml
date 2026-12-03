@@ -1,0 +1,50 @@
+# Nature Medicine Article (Nature Portfolio). Read by tools/manuscript/build_manuscript.py.
+# Sources: the lab's Nature Medicine submission (NeuroVERT/_archive/gbm-testosterone_submission_nm:
+# manuscript, Extended Data, supplementary materials) and Nature Portfolio formatting guidance.
+# For a Brief Communication set body_words ~1500 and display_items 3. Re-check the journal site.
+name: Nature Medicine
+short: Nat Med
+article_type: Article
+
+limits:
+  abstract_words: 150       # unstructured, no references
+  body_words: 3000          # main text only: excludes abstract, Methods, references, legends
+  display_items: 6          # main figures + tables
+  references: 50            # main text; Methods references are counted separately
+  key_points_words: null
+
+abstract:
+  structured: false
+  headings: []
+
+csl: nature.csl             # superscript numbers; "Author, A. B. Title. J. Abbrev. vol, pages (year)."
+
+p_format: nature            # P < 0.001, P = 0.04
+est_ci_format: nature       # 1.23 (95% CI 0.98-1.54)
+
+labels:
+  figure: "Fig. {n}"
+  table: "Table {n}"
+  supp_figure: "Extended Data Fig. {n}"   # up to 10 Extended Data items, each with a full legend
+  supp_table: "Supplementary Table {n}"   # large tables go in Supplementary Information (.xlsx)
+  panel_case: lower         # Fig. 1a
+  caption_sep: " | "        # "Fig. 1 | Title."
+  supplement: Supplementary Information
+
+required:
+  - Abstract <=150 words, unreferenced
+  - Online Methods with subsections; statistics subsection; reporting summary
+  - Data availability and Code availability statements
+  - Acknowledgements, Author contributions, Competing interests
+  - Figure legends "Fig. 1 | Title." with panel letters in bold lower case
+  - Extended Data figures/tables with legends; Supplementary Information as one PDF/Word file
+  - Nature Portfolio Reporting Summary and editorial policy checklist
+
+docx:
+  font: Arial
+  size_pt: 12
+  line_spacing: 2.0
+  margins_in: 1.0
+  line_numbers: [main_text]
+  page_numbers: true
+  cover_letter_line_spacing: 1.0

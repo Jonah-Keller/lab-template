@@ -1,0 +1,9 @@
+covariate,smd_before,smd_after
+Age,-0.149,-0.056
+Female sex,-0.315,0.018
+Hypertension,0.307,0.028
+Diabetes,0.115,0.021
+Smoking,0.061,-0.02
+Prior stroke,0.094,0.039
+Statin use,-0.148,0.026
+BMI,0.131,-0.045

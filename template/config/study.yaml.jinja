@@ -1,0 +1,95 @@
+# The single source of truth for this study. Code reads it; code never restates it.
+# Change the study here, not in a script. /plan-analysis fills it in with you.
+# The values below run the worked example on the synthetic figlib demo data
+# (400 made-up patients, Treatment vs Control, time to event). Replace them with your study.
+
+project:
+  name: "{{ project_name }}"
+  slug: {{ project_slug }}
+  pi: "{{ pi_name }}"
+  student: "{{ student_name }}"
+  lab: {{ lab }}
+  design: {{ study_design }}
+  data_source: "{{ data_source }}"
+
+journal: {{ journal }}          # figure style, number formats, manuscript skeleton
+seed: 42                    # every random step (matching order, bootstrap, MI) uses this
+
+question:                   # one sentence each; /plan-analysis writes the full plan in docs/analysis_plan.md
+  research_question: "Among adults in the cohort, is treatment associated with a lower hazard of the outcome than no treatment?"
+  estimand: "Hazard ratio for the outcome, treated vs untreated, adjusted for confounders (ATE)"
+  hypothesis: "Treatment is associated with a lower hazard of the outcome."
+
+data:
+  use_demo: true            # 00_setup copies vendor/figlib/demo_data/*.csv into data/raw/demo/. Set false for real data.
+  raw_file: data/raw/demo/survival.csv   # relative to the project root; never an absolute path
+  id: id
+
+cohort:                     # inclusion rules, applied in order; each becomes a CONSORT box
+  inclusion:                # expr: one comparison on one column (works in pandas and R alike)
+    - label: "Age 18 years or older"
+      expr: "age >= 18"
+    - label: "Follow-up longer than 0"
+      expr: "time > 0"
+
+exposure:
+  column: group
+  treated_level: Treatment  # coded 1; every other level 0
+  label: "Treatment"
+  reference_label: "Control"
+
+outcome:
+  type: time_to_event       # time_to_event | binary | continuous | ordinal | count
+  time: time
+  event: event
+  time_unit: months
+  label: "Primary outcome"
+
+covariates:                 # confounders from the DAG in docs/analysis_plan.md (not mediators, not colliders)
+  minimal: [age, female]
+  full: [age, female]
+  labels:
+    age: "Age, years"
+    female: "Female sex"
+  continuous: [age]
+  categorical: [female]
+  nonnormal: []
+
+primary_model:
+  kind: cox                 # cox | logistic | linear | ordinal | poisson | negbin
+  covariates: full
+  ph_check: true
+
+testing:                    # declare families BEFORE fitting; code refuses an undeclared family
+  alpha: 0.05
+  families:
+    primary:
+      method: none          # one primary test, not adjusted
+      members: ["Cox HR, treated vs control, primary outcome"]
+    sensitivity:
+      method: none          # sensitivity analyses check robustness; they are not new claims
+      members: ["sensitivity ladder levels"]
+    subgroups:
+      method: bh            # exploratory: interaction P values, BH across subgroups
+      members: ["female", "age_65"]   # the subgroup names below
+
+subgroups:                  # exposure x subgroup interaction, one Cox model each (stage 05)
+  - {name: female, label: "Sex", column: female, levels: {0: "Male", 1: "Female"}}
+  - {name: age_65, label: "Age", column: age, cut: 65, levels: {0: "<65 yr", 1: "65 yr or older"}}
+
+sensitivity:
+  ladder:                   # stage 05 runs these in order; the primary is the fully adjusted level
+    - {name: L0, method: adjust, covariates: [], description: "Unadjusted"}
+    - {name: L1, method: adjust, covariates: [age, female], description: "Age and sex adjusted"}
+    - {name: L2, method: psm, covariates: [age, female], description: "Propensity-score matched 1:1"}
+    - {name: L3, method: iptw, covariates: [age, female], description: "Inverse probability weighted (ATE)"}
+  evalue:
+    measure: HR
+    rare_outcome: false     # outcome in >15% by end of follow-up
+
+privacy:
+  min_cell: 11              # counts 1..10 masked as "<11". All of Us: 20. Check your data-use agreement.
+  phi_columns: []           # columns that must never leave data/ (names, MRN, dates of birth)
+
+pipeline:
+  language: {{ 'python' if languages == 'python' else 'r' }}   # with both languages present, REGENERATE.sh runs this one per stage

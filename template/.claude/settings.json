@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./**/_private_phi/**)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./data/config.json)"
+    ],
+    "allow": [
+      "Bash(./REGENERATE.sh:*)",
+      "Bash(Rscript analysis/:*)",
+      "Bash(python analysis/:*)",
+      "Bash(python tools/check_manuscript_numbers.py:*)",
+      "Bash(python vendor/manuscript/build_manuscript.py:*)",
+      "Bash(python vendor/stats/tests/test_parity.py:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guard_sensitive_paths.py\"",
+            "statusMessage": "guard: checking for PHI, secrets and raw rows"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guard_figure_save.py\"",
+            "statusMessage": "guard: figures save through figlib"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/after_edit_checks.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

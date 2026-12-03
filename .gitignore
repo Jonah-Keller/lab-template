@@ -1,0 +1,23 @@
+# lab-template repo
+.venv/
+__pycache__/
+*.py[co]
+*.egg-info/
+.pytest_cache/
+.DS_Store
+.Rhistory
+Rplots.pdf
+~$*
+
+# never real data or secrets in the template
+.env
+.env.*
+_private_phi/
+*.sas7bdat
+*.rds
+*.parquet
+
+# scratch output from local template tests
+/_scratch/
+.claude/settings.local.json
+.claude/worktrees/

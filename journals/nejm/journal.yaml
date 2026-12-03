@@ -1,0 +1,51 @@
+# NEJM Original Article: the one place this journal's rules live. Read by tools/manuscript/build_manuscript.py.
+# Sources: NEJM "New Manuscripts" + Article Types pages as summarised in the lab's NEJM build
+# (brain-avm genotype-phenotype analysis/submission/NEJM_STYLE.md, 2026). Re-check the journal site before
+# each submission: limits change.
+name: The New England Journal of Medicine
+short: NEJM
+article_type: Original Article
+
+limits:                     # null = no limit checked. Counted regions are marked in the sources
+  abstract_words: 250       #   with <!-- count:NAME --> ... <!-- /count:NAME -->
+  body_words: 2700          # Introduction through Discussion
+  display_items: 5          # main figures + main tables, total
+  references: 40
+  key_points_words: null
+
+abstract:
+  structured: true
+  headings: [BACKGROUND, METHODS, RESULTS, CONCLUSIONS]   # four labelled paragraphs
+
+csl: new-england-journal-of-medicine.csl
+# numbered superscript citations in order of first citation; <=6 authors listed in full, >=7 -> first 3 + et al.
+
+# Number style. Must match figlib/journals.yaml (p_format / est_ci_format), which figlib.fmt applies.
+p_format: nejm              # P<0.001, P=0.04 (two decimals above 0.01, three between 0.001 and 0.01)
+est_ci_format: nejm         # 1.23 (0.98 to 1.54): the CI is written with "to"
+
+labels:                     # what {{ fig() }}, {{ sfig() }} ... print
+  figure: "Figure {n}"
+  table: "Table {n}"
+  supp_figure: "Figure S{n}"
+  supp_table: "Table S{n}"
+  panel_case: upper         # Figure 1A
+  caption_sep: ". "         # "Figure 1. Title."
+  supplement: Supplementary Appendix
+
+required:                   # checklist printed by the builder; the README explains each
+  - Title page with each author's name, highest degree and affiliation; one corresponding author
+  - Structured abstract (Background, Methods, Results, Conclusions), <=250 words
+  - End matter - funding ("Supported by ..."), disclosure forms, data sharing statement, acknowledgments
+  - Observational study - protocol or IRB description AND statistical analysis plan uploaded
+  - Discussion of bias from unmeasured confounding (observational studies)
+  - Supplementary Appendix - paginated, table of contents, text, figures, tables, own references; PDF and Word
+
+docx:
+  font: Arial               # NEJM does not specify font, margins or line numbers; this is the lab's choice
+  size_pt: 12
+  line_spacing: 2.0         # NEJM: every paragraph double-spaced, tables and footnotes included
+  margins_in: 1.0
+  line_numbers: [main_text] # a courtesy to reviewers, not an NEJM requirement
+  page_numbers: true
+  cover_letter_line_spacing: 1.0

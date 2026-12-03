@@ -1,0 +1,51 @@
+# JAMA (and JAMA Network journals) Original Investigation. Read by tools/manuscript/build_manuscript.py.
+# Sources: JAMA Instructions for Authors as used by NeuroVERT/trinetx-cohort-template/manuscript
+# (main_text.qmd, supplement.qmd, count_words.py). Re-check the journal site before each submission.
+name: JAMA
+short: JAMA
+article_type: Original Investigation
+
+limits:
+  abstract_words: 350
+  body_words: 3000          # Introduction through Discussion
+  display_items: 5          # tables + figures
+  references: 75            # JAMA asks for "50-75"; check the specific Network journal
+  key_points_words: 100
+
+abstract:
+  structured: true
+  headings: [Importance, Objective, "Design, Setting, and Participants", Exposures,
+             Main Outcomes and Measures, Results, Conclusions and Relevance]
+
+key_points: [Question, Findings, Meaning]   # <=100 words, on its own page after the title page
+
+csl: american-medical-association.csl       # AMA Manual of Style, 11th edition
+
+p_format: jama              # P < .001, P = .04 (no leading zero)
+est_ci_format: jama         # 1.23 (95% CI, 0.98-1.54)
+
+labels:
+  figure: "Figure {n}"
+  table: "Table {n}"
+  supp_figure: "eFigure {n}"
+  supp_table: "eTable {n}"
+  panel_case: upper
+  caption_sep: ". "
+  supplement: Supplement 1  # eMethods, eTables, eFigures, eReferences; Supplement 2 = data sharing statement
+
+required:
+  - Key Points (Question, Findings, Meaning), <=100 words
+  - Structured abstract, <=350 words
+  - Reporting guideline named in Methods and checklist uploaded (STROBE, CONSORT, TRIPOD ...)
+  - IRB approval or exemption and consent statement in Methods
+  - Article Information - accepted for publication placeholder, author contributions, conflict of interest disclosures, funding/support, role of the funder, data sharing statement
+  - Supplement 1 with eMethods / eTables / eFigures / eReferences, numbered in order of citation
+
+docx:
+  font: Arial
+  size_pt: 12
+  line_spacing: 2.0
+  margins_in: 1.0
+  line_numbers: [main_text]
+  page_numbers: true
+  cover_letter_line_spacing: 1.0

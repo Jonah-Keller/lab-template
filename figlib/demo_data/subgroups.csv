@@ -1,0 +1,8 @@
+label,group,n,estimate,lower,upper
+Overall,,400,0.76,0.7,0.83
+Age <65 yr,Age,220,0.57,0.5,0.64
+Age ≥65 yr,Age,180,0.75,0.66,0.86
+Female,Sex,196,0.71,0.63,0.81
+Male,Sex,204,0.56,0.5,0.63
+Diabetes,Comorbidity,92,0.68,0.56,0.81
+No diabetes,Comorbidity,308,0.71,0.64,0.79

@@ -1,0 +1,29 @@
+# EXAMPLE registry, filled in from journals/_shared/registry.yaml.
+# manuscript/registry.yaml: every figure and table, in the order they are numbered.
+# An item's number is its position in its list, so reordering here renumbers every citation
+# ({{ fig("id") }}, {{ sfig("id") }} ...) at the next build. Never type a figure number in the text.
+# file: path from the project root. Figures: .png/.jpg (a .pdf/.svg/.tif is replaced by a .png beside
+# it, because Word cannot embed those). Tables: .csv/.tsv are rendered into the document; anything else
+# is referenced as a separate file. legend (figures) / note (tables): the text printed after the title.
+# The ids below are the ones the journal templates cite; rename them in both places.
+figures:
+  - id: primary_outcome
+    title: "Cumulative incidence of the primary outcome."
+    file: results/figures/fig1_primary_outcome.png
+    legend: >
+      Curves are unadjusted cumulative incidence by exposure group (example data).
+tables:
+  - id: baseline
+    title: "Baseline characteristics of the participants."
+    file: results/tables/table1_baseline.csv
+    note: "Percentages may not total 100 because of rounding (example data)."
+supplementary_figures:
+  - id: cohort_flow
+    title: "Selection of the study cohort."
+    file: results/figures/supp_cohort_flow.png
+    legend: "Flow of participants from assessment to analysis (example data)."
+supplementary_tables:
+  - id: sensitivity
+    title: "Sensitivity analyses of the primary outcome."
+    file: results/tables/supp_sensitivity.csv
+    note: "Hazard ratios from Cox models (example data)."

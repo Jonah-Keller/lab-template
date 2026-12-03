@@ -1,0 +1,110 @@
+# Lab project template. A student runs
+#   copier copy --trust ~/lab-template my-project
+# answers the questions below, and gets a project that already knows the lab's
+# pipeline, figure library, statistics helpers and journal manuscript skeleton.
+# `copier update --trust` later pulls template fixes into the project.
+
+_subdirectory: template
+_templates_suffix: .jinja
+_answers_file: .copier-answers.yml
+_min_copier_version: "9.0.0"
+
+# Language-specific example scripts are excluded when that language is not chosen.
+# (Defaults restated because setting _exclude replaces copier's built-in list.)
+_exclude:
+  - "copier.yml"
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".DS_Store"
+  - ".git"
+  - "{% if languages == 'r' %}analysis/0*/*.py{% endif %}"
+  - "{% if languages == 'r' %}analysis/lib/*.py{% endif %}"
+  - "{% if languages == 'r' %}requirements.txt{% endif %}"
+  - "{% if languages == 'python' %}analysis/0*/*.R{% endif %}"
+  - "{% if languages == 'python' %}analysis/lib/*.R{% endif %}"
+  - "{% if languages == 'python' %}.here{% endif %}"
+
+# After copy and after every update: vendor figlib, stats, the manuscript builder
+# and the chosen journal skeleton from this template into the project.
+_tasks:
+  - command: ["bash", "vendor/sync.sh", "{{ _copier_conf.src_path }}", "{{ journal }}"]
+
+_message_after_copy: |
+
+  Project "{{ project_name }}" is ready in {{ _copier_conf.dst_path }}.
+
+  Next:
+    cd {{ _copier_conf.dst_path }}
+    git init && git add . && git commit -m "Start from lab template"   # first commit (.gitignore keeps data out); afterwards stage explicit paths
+    claude                                                             # open Claude Code here
+    /plan-analysis                                                     # first thing to type
+
+  Read docs/ONBOARDING.md in the template, or README.md here.
+
+project_name:
+  type: str
+  help: Project title (plain words, e.g. "Statin use and aneurysm rupture")
+  validator: "{% if not project_name.strip() %}Required{% endif %}"
+
+project_slug:
+  type: str
+  help: Short folder-safe name (lowercase, dashes)
+  default: "{{ project_name.lower().strip().replace(' ', '-') | regex_replace('[^a-z0-9-]', '') }}"
+  validator: "{% if not (project_slug | regex_search('^[a-z0-9][a-z0-9-]*$')) %}Lowercase letters, digits and dashes only{% endif %}"
+
+pi_name:
+  type: str
+  help: Principal investigator (as it should appear on the paper)
+  default: "PI name"
+
+student_name:
+  type: str
+  help: Your name
+  default: "Student name"
+
+lab:
+  type: str
+  help: Which lab is this project in?
+  choices:
+    Kundishora: kundishora
+    NeuroVERT: neurovert
+    Elahi (ELab): elab
+    Other: other
+  default: kundishora
+
+journal:
+  type: str
+  help: Target journal (sets figure style, number formats and the manuscript skeleton)
+  choices:
+    NEJM: nejm
+    JAMA (and JAMA Neurology): jama
+    Journal of Neurosurgery: jns
+    Nature / Nature Medicine: nature
+  default: nejm
+
+languages:
+  type: str
+  help: Analysis language
+  choices:
+    R: r
+    Python: python
+    Both: both
+  default: both
+
+study_design:
+  type: str
+  help: Study design
+  choices:
+    Cohort (retrospective or prospective): cohort
+    Case-control: case_control
+    Cross-sectional: cross_sectional
+    Secondary analysis of a randomised trial: rct_secondary
+    Omics / biomarker discovery: omics
+    Other: other
+  default: cohort
+
+data_source:
+  type: str
+  help: Where the data come from (e.g. "TriNetX", "UK Biobank", "institutional registry", "Epic Cosmos")
+  default: "demo data (replace me)"

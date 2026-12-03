@@ -1,0 +1,37 @@
+# manuscript/registry.yaml: every figure and table, in the order they are numbered (format of
+# vendor/manuscript/build_manuscript.py; the shared template is journals/_shared/registry.yaml).
+# An item's number is its position in its list: reorder here to renumber every citation.
+# Cite in the text with {% raw %}{{ fig("id") }}, {{ tab("id") }}, {{ sfig("id") }}, {{ stab("id") }}{% endraw %}; never type a number.
+# file: from the project root. Figures: .png (figlib save writes pdf + png). Tables: .csv rendered into the document.
+# `producer` (lab convention, ignored by the builder): the script that writes the file. Never point at a hand-made file.
+# The ids below are the ones the journal skeleton in manuscript/source/ cites; rename them in both places.
+{%- set ext = 'R' if languages == 'r' else 'py' %}
+
+figures:
+  - id: primary_outcome
+    title: "Survival free of the primary outcome, according to group."
+    file: results/04_figures/fig2_km.png
+    producer: analysis/04_figures/04_figures.{{ ext }}
+    legend: >
+      Kaplan-Meier estimates, with the number of patients at risk below the plot.
+
+tables:
+  - id: baseline
+    title: "Characteristics of the patients at baseline."
+    file: results/02_table1/table1.csv
+    producer: analysis/02_table1/02_table1.{{ ext }}
+    note: "SMD denotes standardized mean difference. Counts below the disclosure threshold are masked."
+
+supplementary_figures:
+  - id: cohort_flow
+    title: "Selection of the study cohort."
+    file: results/04_figures/fig1_consort.png
+    producer: analysis/04_figures/04_figures.{{ ext }}
+    legend: "Flow of patients from the source data to the analysed cohort."
+
+supplementary_tables:
+  - id: sensitivity
+    title: "Sensitivity analyses of the primary outcome."
+    file: results/05_supplement/sensitivity_table.csv
+    producer: analysis/05_supplement/05_sensitivity.{{ ext }}
+    note: "Hazard ratios from Cox models; matched analyses use robust standard errors clustered on the matched pair."

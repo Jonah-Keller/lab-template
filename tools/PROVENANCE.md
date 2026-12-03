@@ -1,0 +1,36 @@
+# Provenance: where template files came from
+
+Files in this repo that were copied or adapted from the lab's projects. `tools/sync_from_sources.sh` reads the table below (keep its format: one row per file, four columns), compares each file with its source and reports drift.
+
+- **copy**: the template file is the source plus a provenance header (and, where noted, names of people removed). `--apply` refreshes it from the source.
+- **adapted**: rewritten from the source (generalised, both languages, house conventions). Drift is reported (the source changed after the adoption date) for a human to port by hand; `--apply` never touches it.
+- **pattern**: the source shaped the design; no code was copied. Listed so the owner knows where to look.
+
+Paths starting `~/` are on the owner's machine. Never copy data, results or names of real people from a source.
+
+| Template file | Source | Mode | Date |
+|---|---|---|---|
+| `stats/R/style_flextable.R` | `~/labkit/R/style_flextable.R` | copy | 2026-12-03 |
+| `stats/python/labstats/multiplicity.py` | `~/KundishoraLab/pten-organoid/analysis/lib/stats.py` | adapted | 2026-12-03 |
+| `stats/R/multiplicity.R` | `~/KundishoraLab/pten-organoid/analysis/lib/stats.py` | adapted | 2026-12-03 |
+| `stats/python/labstats/cox.py` | `~/ELab/gcSVD_public_staging/analysis/helpers/ukb_cox.py` | adapted | 2026-12-03 |
+| `stats/R/cox.R` | `~/NeuroVERT/MMD/code/utils/modeling.R` | adapted | 2026-12-03 |
+| `stats/R/cox.R` | `~/labkit/R/trinetx.R` | adapted | 2026-12-03 |
+| `stats/python/labstats/psm.py` | `~/ELab/gcSVD_public_staging/analysis/helpers/psm_matching.py` | adapted | 2026-12-03 |
+| `stats/R/psm.R` | `~/labkit/R/trinetx.R` | adapted | 2026-12-03 |
+| `stats/python/labstats/sensitivity.py` | `~/ELab/gcSVD_public_staging/analysis/helpers/sensitivity_ladder.py` | adapted | 2026-12-03 |
+| `stats/R/sensitivity.R` | `~/ELab/gcSVD_public_staging/analysis/helpers/sensitivity_ladder.py` | adapted | 2026-12-03 |
+| `stats/python/labstats/regression.py` | `~/ELab/thromboinflammation/Analysis/scripts/helpers/python/general/helper_regression.py` | adapted | 2026-12-03 |
+| `stats/python/labstats/table_one.py` | `~/NeuroVERT/MMD/code/tables/table_one.R` | pattern | 2026-12-03 |
+| `stats/R/table_one.R` | `~/NeuroVERT/MMD/code/tables/table_one.R` | pattern | 2026-12-03 |
+| `stats/R/manifest.R` | `~/NeuroVERT/gbm-testosterone/analysis/clinical/03_render/helpers` | pattern | 2026-12-03 |
+| `template/.claude/hooks/guard_sensitive_paths.py` | `~/ELab/BioMe-APOE-Tau/.claude/hooks/egress_context_guard.py` | pattern | 2026-12-03 |
+| `template/.claude/hooks/guard_figure_save.py` | `~/ELab/BioMe-APOE-Tau/.claude/hooks/egress_context_guard.py` | pattern | 2026-12-03 |
+| `template/REGENERATE.sh` | `~/KundishoraLab/brain-avm/genotype-phenotype/REGENERATE.sh` | pattern | 2026-12-03 |
+| `template/analysis/lib/paths.py` | `~/KundishoraLab/brain-avm/genotype-phenotype/analysis/helper_scripts/paths.py` | pattern | 2026-12-03 |
+| `template/CLAUDE.md.jinja` | `~/KundishoraLab/brain-avm/genotype-phenotype/CLAUDE.md` | pattern | 2026-12-03 |
+| `template/config/study.yaml.jinja` | `~/NeuroVERT/trinetx-cohort-template/study.yaml` | pattern | 2026-12-03 |
+
+Not taken on purpose: the TriNetX/Cosmos SQL helpers in `~/labkit/R/trinetx.R` (`dated_concept_sql`, covariate windows) are data-source specific; a TriNetX project should start from `~/NeuroVERT/trinetx-cohort-template/` or sync labkit.
+
+Other agents' parts (figlib, journals, tools/manuscript) keep their provenance in their own file headers.

@@ -1,0 +1,10 @@
+# EXAMPLE stats manifest (fake numbers). In a real project the analysis code writes this file;
+# nobody edits it by hand. Every {{ stat("key") }} in the manuscript sources must have a key here.
+n_participants: 12345                       # integer -> "12,345"
+n_sites: 4
+followup_median: {text: "4.2 years"}        # text -> printed verbatim
+primary_events: 812
+age_mean: {value: 62.37, digits: 1}         # -> "62.4"
+primary_hr: {est: 0.78, lo: 0.66, hi: 0.92} # -> NEJM "0.78 (0.66 to 0.92)", JAMA "0.78 (95% CI, 0.66-0.92)"
+primary_p: {value: 0.0031, type: p}         # -> NEJM "P=0.003", JAMA "P = .003", JNS "p = 0.003"
+secondary_hr: {est: 0.91, lo: 0.77, hi: 1.08}

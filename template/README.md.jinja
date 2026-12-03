@@ -1,0 +1,59 @@
+# {{ project_name }}
+
+{{ student_name }} with {{ pi_name }} ({{ lab }} lab). Design: {{ study_design }}. Data source: {{ data_source }}. Target journal: {{ journal }}.
+
+Made from the lab project template (`vendor/VERSION` says which version). The worked example runs end to end on synthetic demo data so you can see every step before your own data arrive.
+
+## Start here
+
+```bash
+# Python environment (skip if R only)
+uv venv && uv pip install -r requirements.txt        # or: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# R packages (skip if Python only)
+Rscript -e 'install.packages(c("yaml","here","survival","MatchIt","MASS","ggplot2","patchwork","flextable","officer"))'
+
+./REGENERATE.sh --no-manuscript     # runs the worked example: cohort, Table 1, Cox model, figures, sensitivity
+claude                              # open Claude Code here, then type /plan-analysis
+```
+
+## How the project is laid out
+
+| Path | What | Who writes it |
+|---|---|---|
+| `config/study.yaml` | the study: question, variables, covariates, testing families, seed, journal, privacy | you (with `/plan-analysis`) |
+| `docs/analysis_plan.md` | the analysis plan, written before fitting; amendments dated | you |
+| `docs/decisions/` | one short record per decision | you |
+| `data/raw/` | source data, read-only, never committed | data owner |
+| `data/interim/`, `data/processed/` | derived patient-level data, never committed | analysis scripts |
+| `analysis/NN_stage/` | numbered stages, run in order by `REGENERATE.sh` | you |
+| `analysis/lib/` | path helpers and your reusable functions | you |
+| `results/NN_stage/` | aggregate outputs (tables, figures), mirrors `analysis/` | scripts only |
+| `results/stats_manifest.yaml` | every number the paper prints | scripts only |
+| `manuscript/source/` | the paper in Markdown; numbers as `{{ "{{" }} stat("...") {{ "}}" }}` | you |
+| `manuscript/registry.yaml` | figure and table ids, files, captions | you |
+| `manuscript/submission/` | the Word files for the journal | builder only |
+| `vendor/` | lab figure library, statistics helpers, manuscript builder, journal rules | `vendor/sync.sh` only |
+
+## Claude Code skills in this project
+
+| Type | What it does |
+|---|---|
+| `/plan-analysis` | interviews you and writes the analysis plan and `config/study.yaml` |
+| `/stats-check` | reviews a script or result against the statistics playbook |
+| `/make-figure` | picks the right figlib panel, saves it properly, registers it |
+| `/new-stage` | adds a numbered analysis stage the right way |
+| `/build-manuscript` | checks numbers and builds the Word submission set |
+| `/reviewer-pass` | reads the paper as a journal reviewer would |
+| `/verify` | reruns the pipeline, lints numbers, shows what changed in the manifest |
+| `/handoff` | writes a note so a fresh session can pick up the task (use instead of compacting) |
+| agent `stats-reviewer` | independent statistical read of one script or result |
+
+## Getting template updates
+
+```bash
+copier update --trust      # pulls template fixes and re-syncs vendor/; your files are kept, conflicts are shown
+```
+
+## Rules in one breath
+
+Plan before fitting. Change the study in `config/study.yaml`. Numbers in the paper come from the manifest. Figures through figlib. Declare testing families first. Seed 42. Never edit generated files. Never look at patient rows in chat; mask small counts. Commit explicit paths, never data.

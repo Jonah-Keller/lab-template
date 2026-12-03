@@ -1,0 +1,51 @@
+# Journal of Neurosurgery (JNS) Clinical Article. Read by tools/manuscript/build_manuscript.py.
+# Sources: the lab's JNS submissions - NeuroVERT/causal_ml/scripts/build_jns_revision_package.py and
+# jns_final_pass.py (title-page counts, end matter, package split) and the thrombectomy supply-cost
+# manuscript (whose title page gives the limits below as "used/limit"). The JNS Instructions for Authors
+# were NOT read for this file: verify the limits on thejns.org before submitting.
+name: Journal of Neurosurgery
+short: JNS
+article_type: Clinical Article
+
+limits:
+  abstract_words: 375       # from a prior lab JNS title page ("Abstract (n/375 words)"); verify
+  body_words: 4000          # Introduction through Conclusions; same source; verify
+  display_items: null       # not recorded in the lab's sources; check the current guide
+  references: null
+  key_points_words: null
+
+abstract:
+  structured: true
+  headings: [OBJECTIVE, METHODS, RESULTS, CONCLUSIONS]
+
+csl: journal-of-neurosurgery.csl
+
+p_format: jns               # p < 0.001, p = 0.04 (lowercase p)
+est_ci_format: nature       # 1.23 (95% CI 0.98-1.54)  (figlib uses the "nature" form for JNS)
+
+labels:
+  figure: "Figure {n}"
+  table: "Table {n}"
+  supp_figure: "Figure S{n}"
+  supp_table: "Table S{n}"
+  panel_case: upper
+  caption_sep: ". "
+  supplement: Supplemental Data
+
+required:
+  - Title page counts - abstract word count, text word count, number of references, number of tables and/or figures
+  - Keywords and an abbreviations list
+  - Previous presentations (meeting, date) or "none"
+  - End matter after Conclusions - Disclosures, Funding, Author Contributions (JNS categories)
+  - Figures uploaded as separate high-resolution files (TIFF/EPS, >=300 dpi); legends stay in the manuscript
+  - Tables in one separate file, one table per page, with titles and footnotes
+  - Supplemental Data in one file - Figure S1..., Table S1...
+
+docx:
+  font: Arial
+  size_pt: 12
+  line_spacing: 2.0
+  margins_in: 1.0
+  line_numbers: [main_text] # the lab's JNS responses cite manuscript line numbers
+  page_numbers: true
+  cover_letter_line_spacing: 1.0

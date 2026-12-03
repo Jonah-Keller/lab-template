@@ -1,0 +1,86 @@
+# Statistical analysis plan: {{ project_name }}
+
+- Version: 0.1 (draft), date: YYYY-MM-DD
+- Authors: {{ student_name }}, {{ pi_name }}
+- Status: draft | agreed with PI on YYYY-MM-DD (before outcome data were analysed)
+
+Written with `/plan-analysis` before any model is fitted. Machine-readable choices are mirrored in `config/study.yaml`; this document gives the reasons. Items marked **TO CONFIRM** need the PI.
+
+## 1. Question and estimand
+
+- Research question (PICO/T):
+- Causal, predictive or descriptive:
+- Estimand: population / strategies compared / outcome / time horizon / summary measure (HR, risk difference, OR) / ATE or ATT:
+
+## 2. Design
+
+- Design: {{ study_design }}
+- Target trial (observational causal questions): eligibility, time zero, treatment strategies, assignment, follow-up start and end, outcome, causal contrast.
+- Immortal-time and selection risks and how the design avoids them:
+
+## 3. Data source and cohort
+
+- Source: {{ data_source }}; dates; data-use agreement and small-cell rule:
+- Inclusion and exclusion rules, in order (each is a CONSORT box):
+
+## 4. Definitions
+
+| Variable | Role | Definition (codes, fields, window) | Missing handled by |
+|---|---|---|---|
+| | exposure | | |
+| | primary outcome | | |
+| | secondary outcome | | |
+| | competing event | | |
+
+## 5. Confounding
+
+- Candidate variables and their role (confounder / mediator / collider / precision):
+- DAG (text and `dagitty` string):
+
+```
+dag {
+  exposure -> outcome
+}
+```
+
+- Minimal adjustment set: ; full set:
+
+## 6. Primary analysis
+
+- Model (see `vendor/stats/PLAYBOOK.md`):
+- Covariates and functional form:
+- Assumption checks (PH, linearity, events per variable) and what happens if they fail:
+- Effect measure reported, with 95% CI; absolute measure:
+
+## 7. Secondary analyses and multiple testing
+
+| Family | Members | Method | Confirmatory or exploratory |
+|---|---|---|---|
+| primary | the primary test | none | confirmatory |
+| | | BH | |
+| subgroups | interaction tests | BH | exploratory |
+
+## 8. Missing data
+
+Expected missingness per key variable; complete case or multiple imputation (m, imputation model).
+
+## 9. Sensitivity analyses
+
+| Level | What changes | What it tests |
+|---|---|---|
+| L0 | unadjusted | crude association |
+| | | |
+| E-value | | unmeasured confounding |
+
+## 10. Sample size and precision
+
+Cohort size, expected events, minimum detectable effect at 80% power (or expected CI width), events per variable.
+
+## 11. Reporting
+
+Checklist (STROBE / RECORD / CONSORT / TRIPOD+AI), target journal ({{ journal }}) and its limits.
+
+## Amendments
+
+| Date | Change | Reason | Before or after seeing outcome data |
+|---|---|---|---|

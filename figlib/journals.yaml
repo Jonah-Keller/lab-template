@@ -1,0 +1,86 @@
+# Journal profiles: the ONE place sizes, fonts and colours live.
+# Read by figlib (Python) and figlib (R). See docs/FIGURE_API.md.
+# Sources: nejm  <- KundishoraLab/figure-templates/nejm_plots/style.py
+#          nature <- brain-avm/avm-spatial-tx/scripts/utils/style/_theme.py (gotham)
+#          jama  <- NeuroVERT/trinetx-cohort-template producers (greys + navy)
+#          jns   <- conservative AMA-style; no lab house style existed yet
+
+nejm:
+  font: Arial
+  base_size: 8
+  title_size: 8
+  tag_size: 10
+  tag_case: upper
+  line_width: 0.6
+  widths_mm: {single: 86, double: 178}
+  max_height_mm: 230
+  palette: {primary: "#EE9F2F", secondary: "#5D84C6", tertiary: "#4C9A6A", quaternary: "#D9654B",
+            accent: "#2F6A89", neutral: "#8C8C8C", light_neutral: "#EFEFEF"}
+  ci_alpha: 0.18
+  point_size: 1.6
+  p_format: nejm          # P<0.001 / P=0.04
+  est_ci_format: nejm     # 1.23 (0.98 to 1.54)
+  axis_style: open        # left + bottom spines only, no grid
+  save_formats: [pdf, png]
+  dpi: 600
+  notes: "NEJM: Arial, open axes, capital panel letters, P<0.001 without spaces, CI written 'to'."
+
+jama:
+  font: Arial
+  base_size: 8
+  title_size: 8
+  tag_size: 10
+  tag_case: upper
+  line_width: 0.6
+  widths_mm: {single: 86, double: 178}
+  max_height_mm: 230
+  palette: {primary: "#1F4E79", secondary: "#C55A11", tertiary: "#548235", quaternary: "#7F6084",
+            accent: "#404040", neutral: "#595959", light_neutral: "#E8EDF1"}
+  ci_alpha: 0.18
+  point_size: 1.6
+  p_format: jama          # P < .001 / P = .04 (no leading zero)
+  est_ci_format: jama     # 1.23 (95% CI, 0.98-1.54)
+  axis_style: open
+  save_formats: [pdf, png]
+  dpi: 600
+  notes: "JAMA Network: no leading zero on P, '95% CI, x-y', light grey reference bands."
+
+jns:
+  font: Arial
+  base_size: 8
+  title_size: 8
+  tag_size: 10
+  tag_case: upper
+  line_width: 0.6
+  widths_mm: {single: 84, double: 174}
+  max_height_mm: 230
+  palette: {primary: "#2C5F8A", secondary: "#B8860B", tertiary: "#3B7D4F", quaternary: "#A23B3B",
+            accent: "#333333", neutral: "#7F7F7F", light_neutral: "#EDEDED"}
+  ci_alpha: 0.18
+  point_size: 1.6
+  p_format: jns           # p < 0.001 / p = 0.04
+  est_ci_format: nature   # 1.23 (95% CI 0.98–1.54)
+  axis_style: open
+  save_formats: [pdf, png]
+  dpi: 600
+  notes: "JNS: lowercase p, figures submitted as separate high-resolution files, legends in the manuscript."
+
+nature:
+  font: Arial
+  base_size: 7
+  title_size: 7
+  tag_size: 8
+  tag_case: lower
+  line_width: 0.5
+  widths_mm: {single: 89, double: 183}
+  max_height_mm: 247
+  palette: {primary: "#C51B8A", secondary: "#2C7FB8", tertiary: "#E66101", quaternary: "#5E3C99",
+            accent: "#1B7F79", neutral: "#C8C8C8", light_neutral: "#F5F5F5"}
+  ci_alpha: 0.2
+  point_size: 1.2
+  p_format: nature        # P < 0.001 / P = 0.04
+  est_ci_format: nature   # 1.23 (95% CI 0.98–1.54)
+  axis_style: open
+  save_formats: [pdf, png]
+  dpi: 600
+  notes: "Nature family (gotham style): 7 pt Arial, bold lower-case panel letters, 89/183 mm columns."

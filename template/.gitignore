@@ -1,0 +1,58 @@
+# --- Data: never committed (patient-level) ---
+data/raw/**
+data/interim/**
+data/processed/**
+!data/*/README.md
+*.sas7bdat
+*.sav
+*.dta
+*.rds
+*.RData
+*.rda
+*.parquet
+*.feather
+*.h5ad
+*.xlsx
+*.xls
+!manuscript/**/*.xlsx
+
+# --- PHI and secrets ---
+_private_phi/
+**/_private_phi/
+.env
+.env.*
+data/config.json
+*credentials*.json
+*secret*
+*.pem
+*.key
+id_rsa*
+*_phi.*
+*_PHI.*
+*mrn*
+*MRN*
+
+# --- Environments and caches ---
+.venv/
+venv/
+__pycache__/
+*.py[co]
+.pytest_cache/
+.ipynb_checkpoints/
+.Rhistory
+.Rproj.user/
+.RData
+renv/library/
+.DS_Store
+Rplots.pdf
+~$*
+
+# --- Generated (rebuilt by REGENERATE.sh) ---
+results/**/*.png
+manuscript/submission/**
+!manuscript/submission/README.md
+*.yaml.tmp
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
+.claude/worktrees/

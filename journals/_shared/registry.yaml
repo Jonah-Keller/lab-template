@@ -1,0 +1,28 @@
+# manuscript/registry.yaml: every figure and table, in the order they are numbered.
+# An item's number is its position in its list, so reordering here renumbers every citation
+# ({{ fig("id") }}, {{ sfig("id") }} ...) at the next build. Never type a figure number in the text.
+# file: path from the project root. Figures: .png/.jpg (a .pdf/.svg/.tif is replaced by a .png beside
+# it, because Word cannot embed those). Tables: .csv/.tsv are rendered into the document; anything else
+# is referenced as a separate file. legend (figures) / note (tables): the text printed after the title.
+# The ids below are the ones the journal templates cite; rename them in both places.
+figures:
+  - id: primary_outcome
+    title: "{{FIGURE_1_TITLE}}"
+    file: results/figures/fig1_primary_outcome.png
+    legend: >
+      {{FIGURE_1_LEGEND}}
+tables:
+  - id: baseline
+    title: "{{TABLE_1_TITLE}}"
+    file: results/tables/table1_baseline.csv
+    note: "{{TABLE_1_FOOTNOTE}}"
+supplementary_figures:
+  - id: cohort_flow
+    title: "{{SUPP_FIGURE_1_TITLE}}"
+    file: results/figures/supp_cohort_flow.png
+    legend: "{{SUPP_FIGURE_1_LEGEND}}"
+supplementary_tables:
+  - id: sensitivity
+    title: "{{SUPP_TABLE_1_TITLE}}"
+    file: results/tables/supp_sensitivity.csv
+    note: "{{SUPP_TABLE_1_FOOTNOTE}}"

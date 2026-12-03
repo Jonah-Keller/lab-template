@@ -1,0 +1,49 @@
+# manuscript/metadata.yaml: who wrote it and what it declares. One source for the title page, the
+# cover letter's signature and the end matter, so they cannot drift apart. Copied here by
+#   python tools/manuscript/build_manuscript.py --init --journal <j>
+# Replace every {{PLACEHOLDER}}; the build prints the ones left and --final refuses them.
+journal: nejm                       # nejm | jama | jns | nature (set by --init)
+bibliography: manuscript/references.bib
+
+title: "{{FULL_TITLE}}"             # sentence case for NEJM/JAMA; no abbreviations
+short_title: "{{RUNNING_TITLE}}"    # running head, <=50 characters for most journals
+keywords: "{{KEYWORD_1}}; {{KEYWORD_2}}; {{KEYWORD_3}}"
+
+# affiliations: key -> full text. Authors point at keys; numbers follow first use in this list.
+affiliations:
+  aff1: "{{DEPARTMENT_1}}, {{INSTITUTION_1}}, {{CITY_1}}, {{STATE_OR_COUNTRY_1}}"
+  aff2: "{{DEPARTMENT_2}}, {{INSTITUTION_2}}, {{CITY_2}}, {{STATE_OR_COUNTRY_2}}"
+
+authors:                            # in byline order; degrees = highest degree(s), NEJM style "M.D., Ph.D."
+  - name: "{{AUTHOR_1}}"
+    degrees: "{{AUTHOR_1_DEGREES}}"
+    affiliations: [aff1]
+    equal: true                     # co-first author (prints *)
+  - name: "{{AUTHOR_2}}"
+    degrees: "{{AUTHOR_2_DEGREES}}"
+    affiliations: [aff1, aff2]
+    equal: true
+  - name: "{{CORRESPONDING_AUTHOR}}"
+    degrees: "{{CORRESPONDING_AUTHOR_DEGREES}}"
+    affiliations: [aff2]
+    corresponding: true
+    title: "{{CORRESPONDING_AUTHOR_TITLE}}"           # cover-letter signature block
+    department: "{{CORRESPONDING_AUTHOR_DEPARTMENT}}"
+    institution: "{{CORRESPONDING_AUTHOR_INSTITUTION}}"
+    address: "{{CORRESPONDING_AUTHOR_ADDRESS}}"
+    email: "{{CORRESPONDING_AUTHOR_EMAIL}}"
+    phone: "{{CORRESPONDING_AUTHOR_PHONE}}"
+
+editor_name: "{{EDITOR_NAME}}"      # "Dr. Surname" for the salutation; "Editor" if unknown
+
+# declarations, printed in the end matter and repeated (short form) in the cover letter
+funding: "{{FUNDING_STATEMENT}}"                 # grants with numbers, or "This study received no external funding."
+role_of_funder: "{{ROLE_OF_FUNDER}}"             # JAMA: the funder had no role in ...
+conflicts: "{{CONFLICT_OF_INTEREST_STATEMENT}}"  # or "The authors report no conflicts of interest."
+data_sharing: "{{DATA_SHARING_STATEMENT}}"
+code_availability: "{{CODE_AVAILABILITY_STATEMENT}}"
+ethics: "{{IRB_AND_CONSENT_STATEMENT}}"          # board name, protocol number, consent or waiver
+acknowledgments: "{{ACKNOWLEDGMENTS}}"
+author_contributions: "{{AUTHOR_CONTRIBUTIONS}}" # CRediT roles, or the journal's own categories (JNS)
+previous_presentation: "{{PREVIOUS_PRESENTATION_OR_NONE}}"
+reporting_guideline: "{{REPORTING_GUIDELINE}}"   # STROBE, CONSORT, TRIPOD+AI, RECORD ...

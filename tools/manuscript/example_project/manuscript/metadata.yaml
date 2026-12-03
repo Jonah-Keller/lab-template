@@ -1,0 +1,39 @@
+# EXAMPLE metadata: invented people and places, for testing the builder only.
+journal: nejm
+bibliography: manuscript/references.bib
+title: "An Example Exposure and the Risk of an Example Outcome"
+short_title: "Example exposure and outcome"
+keywords: "example; cohort study; template"
+affiliations:
+  aff1: "Department of Examples, Example University, Example City, EX"
+  aff2: "Example Institute of Data, Example City, EX"
+authors:
+  - name: "Alex Example"
+    degrees: "M.D."
+    affiliations: [aff1]
+    equal: true
+  - name: "Blair Sample"
+    degrees: "Ph.D."
+    affiliations: [aff1, aff2]
+    equal: true
+  - name: "Casey Placeholder"
+    degrees: "M.D., Ph.D."
+    affiliations: [aff2]
+    corresponding: true
+    title: "Associate Professor"
+    department: "Department of Examples"
+    institution: "Example University"
+    address: "1 Example Way, Example City, EX 00000"
+    email: "corresponding@example.org"
+    phone: "+1 000 000 0000"
+editor_name: "Dr. Editor"
+funding: "a grant from the Example Foundation (EX-0001)."
+role_of_funder: "The funder had no role in the design or conduct of the study."
+conflicts: "The authors report no conflicts of interest."
+data_sharing: "Aggregate data are available from the corresponding author."
+code_availability: "Analysis code is available at https://example.org/code."
+ethics: "The study was approved by the Example University institutional review board, which waived informed consent."
+acknowledgments: "We thank the example participants."
+author_contributions: "Conception and design: A.E., C.P. Analysis: B.S. Drafting: A.E. Critical revision: all authors."
+previous_presentation: "None."
+reporting_guideline: "STROBE"
