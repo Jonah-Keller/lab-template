@@ -92,3 +92,21 @@ pd.DataFrame({"outcome": outcome, "score": (lin + rng.normal(0, 0.6, k)).round(3
               "score_simple": (lin + rng.normal(0, 1.4, k)).round(3),
               "prob": (1 / (1 + np.exp(-(0.9 * lin - 0.5)))).round(4),
               "cohort": rng.choice(["Development", "Validation"], k)}).to_csv(OUT / "prediction.csv", index=False)
+
+# heatmap: top 20 features by P x 8 synthetic samples (4 control, 4 case), each row z-scored.
+# Written once here so R and Python draw the same matrix (their random generators differ).
+hrng = np.random.default_rng(42)
+de = pd.read_csv(OUT / "diffexp.csv").nsmallest(20, "p")
+shift = np.repeat([-0.5, 0.5], 4)
+mat = np.outer(de["effect"].to_numpy(), shift) + hrng.normal(0, 0.4, (len(de), 8))
+mat = (mat - mat.mean(1, keepdims=True)) / mat.std(1, ddof=1, keepdims=True)
+pd.DataFrame(mat.round(4), index=de["feature"].to_numpy(),
+             columns=[f"Control {i}" for i in range(1, 5)] + [f"Case {i}" for i in range(1, 5)]) \
+    .rename_axis("feature").to_csv(OUT / "heatmap.csv")
+
+# group_means: mean outcome with 95% CI per group of continuous.csv (bar_ci demo)
+cont = pd.read_csv(OUT / "continuous.csv")
+gm = cont.groupby("group", sort=False)["y"].agg(["mean", "std", "count"])
+half = 1.96 * gm["std"] / np.sqrt(gm["count"])
+pd.DataFrame({"group": gm.index, "estimate": gm["mean"].round(3), "lower": (gm["mean"] - half).round(3),
+              "upper": (gm["mean"] + half).round(3)}).to_csv(OUT / "group_means.csv", index=False)

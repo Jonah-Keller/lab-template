@@ -24,64 +24,35 @@ if (!exists("fl_use_journal")) source(file.path(.gallery_here, "load.R"))
                   stringsAsFactors = FALSE, check.names = FALSE)
 }
 
-# Heatmap demo: no matrix CSV exists, so build one from diffexp.csv: the 20 strongest
-# features x 8 synthetic samples (4 control, 4 case), seed 42, row z-scored.
+# Heatmap demo matrix (features x samples, row z-scores), written by make_demo_data.py.
 .demo_matrix <- function() {
-  de <- .demo("diffexp")
-  top <- utils::head(de[order(de$p), ], 20)
-  set.seed(42)
-  grp <- rep(c(-0.5, 0.5), each = 4)
-  m <- t(vapply(top$effect, function(e) e * grp + stats::rnorm(8, 0, 0.4), numeric(8)))
-  dimnames(m) <- list(top$feature, c(paste0("Control ", 1:4), paste0("Case ", 1:4)))
-  t(scale(t(m)))
+  as.matrix(utils::read.csv(file.path(dirname(.gallery_here), "demo_data", "heatmap.csv"),
+                            row.names = 1, check.names = FALSE))
+}
+
+# The worked calls, shared with Python: demo_data/examples.yaml.
+.fl_examples <- function() {
+  yaml::read_yaml(file.path(dirname(.gallery_here), "demo_data", "examples.yaml"))
+}
+
+.example_data <- function(name) {
+  if (name == "heatmap") .demo_matrix() else .demo(name)
 }
 
 # Returns list(panel_name = list(plot, width, height_mm)).
 fl_gallery_panels <- function(journal) {
-  surv <- .demo("survival"); sg <- .demo("subgroups"); cont <- .demo("continuous")
-  de <- .demo("diffexp"); bal <- .demo("balance"); ps <- .demo("propensity")
-  sp <- .demo("spline"); traj <- .demo("trajectory"); ord <- .demo("ordinal")
-  cons <- .demo("consort"); pred <- .demo("prediction")
-  sg$group[is.na(sg$group)] <- ""
-  means <- do.call(rbind, lapply(split(cont$y, cont$group), function(v) {
-    se <- stats::sd(v) / sqrt(length(v))
-    data.frame(estimate = mean(v), lower = mean(v) - 1.96 * se, upper = mean(v) + 1.96 * se)
-  }))
-  means$group <- rownames(means)
+  ex <- .fl_examples()
   j <- journal
-  list(
-    forest = list(fl_forest(sg, "label", "estimate", "lower", "upper", n = "n", group = "group",
-                            favours = c("Favours treatment", "Favours control"), journal = j),
-                  "double", 80),
-    km = list(fl_km(surv, "time", "event", "group", show_p = identical(j, "nejm"),
-                    xlab = "Months since randomization", journal = j), "single", 80),
-    violin = list(fl_violin(cont, "group", "y", ylab = "Outcome score", xlab = NULL, journal = j),
-                  "single", 60),
-    boxdot = list(fl_boxdot(cont, "group", "y", ylab = "Outcome score", xlab = NULL, journal = j),
-                  "single", 60),
-    scatter_fit = list(fl_scatter_fit(cont, "x", "y", group = "group", xlab = "Age (yr)",
-                                      ylab = "Outcome score", journal = j), "single", 65),
-    bar_ci = list(fl_bar_ci(means, "group", "estimate", "lower", "upper", xlab = NULL,
-                            ylab = "Mean outcome score", journal = j), "single", 60),
-    estimates = list(fl_estimates(sg, "label", "estimate", "lower", "upper",
-                                  xlab = "Hazard ratio (95% CI)", journal = j), "single", 60),
-    dumbbell = list(fl_dumbbell(bal, "covariate", "smd_before", "smd_after",
-                                xlab = "Standardized mean difference", journal = j), "single", 60),
-    volcano = list(fl_volcano(de, "effect", "p", label = "feature", journal = j), "single", 70),
-    heatmap = list(fl_heatmap(.demo_matrix(), journal = j, legend_title = "z score"), "single", 80),
-    love = list(fl_love(bal, "covariate", "smd_before", "smd_after", journal = j), "single", 60),
-    ps_mirror = list(fl_ps_mirror(ps, "ps", "treatment", journal = j), "single", 60),
-    spline = list(fl_spline(sp, "x", "estimate", "lower", "upper", ref = 1, xlab = "Exposure",
-                            ylab = "Hazard ratio (95% CI)", journal = j), "single", 60),
-    trajectory = list(fl_trajectory(traj, "time", "estimate", "lower", "upper", "group",
-                                    xlab = "Months", ylab = "Mean score (95% CI)", journal = j),
-                      "single", 60),
-    grotta = list(fl_grotta(ord, "group", "category", "proportion",
-                            xlab = "Patients (%)", journal = j), "double", 45),
-    consort = list(fl_consort(fl_consort_steps(cons), journal = j), "single", 80),
-    roc = list(fl_roc(pred, score = c("score", "score_simple"), journal = j), "single", 75),
-    calibration = list(fl_calibration(pred, journal = j), "single", 80)
-  )
+  out <- lapply(names(ex), function(p) {
+    e <- ex[[p]]
+    d <- .example_data(e$data)
+    if (p == "consort") d <- fl_consort_steps(d)
+    if (p == "forest") d$group[is.na(d$group)] <- ""
+    args <- lapply(c(e$args, e$journal_args[[j]]), function(v) if (is.list(v)) unlist(v) else v)
+    plot <- do.call(get(paste0("fl_", p)), c(list(d), args, list(journal = j)))
+    list(plot, e$layout, e$height)
+  })
+  stats::setNames(out, names(ex))
 }
 
 fl_render_gallery <- function(out_root = file.path(dirname(.gallery_here), "gallery", "R"),

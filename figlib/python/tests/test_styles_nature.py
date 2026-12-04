@@ -9,6 +9,7 @@ import pytest  # noqa: E402
 from matplotlib.collections import QuadMesh  # noqa: E402
 
 from figlib import panels  # noqa: E402
+from figlib.demo import load_demo  # noqa: E402
 from figlib.examples import draw  # noqa: E402
 from figlib.styles import nature  # noqa: E402
 
@@ -109,7 +110,10 @@ def test_boxdot_filled_boxes_without_caps():
 
 
 def test_bar_ci_legend_outside_right():
-    ax = _draw("bar_ci")
+    # grouped bars (the gallery example has one series), as in the paper
+    ax = panels.bar_ci(load_demo("trajectory"), x="time", estimate="estimate", lower="lower",
+                       upper="upper", group="group", journal="nature")
+    ax.figure.canvas.draw()
     leg = ax.get_legend()
     assert leg is not None and leg.get_bbox_to_anchor().x0 > ax.get_window_extent().x1 - 1
     assert _gids(ax).count("nature_bar") == 2 * 6   # two groups x six time points, no outline

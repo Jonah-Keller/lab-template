@@ -1,0 +1,107 @@
+# One worked call per panel on the demo data, read by BOTH languages (figlib/python/figlib/examples.py
+# and figlib/R/make_gallery.R): the galleries, the tests and the call shown under each gallery image.
+# Change a call here, never in one language only, so R and Python draw the same figure.
+#
+#   data:       demo CSV name in this folder (heatmap.csv is the features x samples matrix)
+#   layout:     single | double;  height: mm
+#   args:       contract arguments (docs/FIGURE_API.md section 3); ~ means NULL / None
+#   journal_args: extra arguments for one journal only
+#   Quote the keys and values "y" and "n": the R YAML reader reads them bare as TRUE/FALSE.
+
+forest:
+  data: subgroups
+  layout: double
+  height: 80
+  args: {label: label, estimate: estimate, lower: lower, upper: upper, "n": "n", group: group,
+         favours: [Favours treatment, Favours control]}
+km:
+  data: survival
+  layout: single
+  height: 80
+  args: {time: time, event: event, group: group, xlab: Months since randomization}
+  journal_args: {nejm: {show_p: true}}
+violin:
+  data: continuous
+  layout: single
+  height: 60
+  args: {x: group, "y": "y", paired_id: id, xlab: ~, ylab: Outcome score}
+boxdot:
+  data: continuous
+  layout: single
+  height: 60
+  args: {x: group, "y": "y", xlab: ~, ylab: Outcome score}
+scatter_fit:
+  data: continuous
+  layout: single
+  height: 65
+  args: {x: x, "y": "y", group: group, xlab: Age (yr), ylab: Outcome score}
+bar_ci:
+  data: group_means
+  layout: single
+  height: 60
+  args: {x: group, estimate: estimate, lower: lower, upper: upper, xlab: ~,
+         ylab: Mean outcome score}
+estimates:
+  data: subgroups
+  layout: single
+  height: 60
+  args: {label: label, estimate: estimate, lower: lower, upper: upper,
+         xlab: Hazard ratio (95% CI)}
+dumbbell:
+  data: balance
+  layout: single
+  height: 60
+  args: {label: covariate, value_a: smd_before, value_b: smd_after,
+         xlab: Standardized mean difference}
+volcano:
+  data: diffexp
+  layout: single
+  height: 70
+  args: {effect: effect, p: p, label: feature}
+heatmap:
+  data: heatmap
+  layout: single
+  height: 80
+  args: {legend_title: z score}
+love:
+  data: balance
+  layout: single
+  height: 60
+  args: {covariate: covariate, smd_before: smd_before, smd_after: smd_after}
+ps_mirror:
+  data: propensity
+  layout: single
+  height: 60
+  args: {ps: ps, treatment: treatment}
+spline:
+  data: spline
+  layout: single
+  height: 60
+  args: {x: x, estimate: estimate, lower: lower, upper: upper, ref: 1, xlab: Exposure,
+         ylab: Hazard ratio (95% CI)}
+trajectory:
+  data: trajectory
+  layout: single
+  height: 60
+  args: {time: time, estimate: estimate, lower: lower, upper: upper, group: group, xlab: Months,
+         ylab: Mean score (95% CI)}
+grotta:
+  data: ordinal
+  layout: double
+  height: 45
+  args: {group: group, category: category, proportion: proportion, xlab: Patients (%)}
+consort:
+  data: consort
+  layout: single
+  height: 80
+  args: {}
+roc:
+  data: prediction
+  layout: single
+  height: 75
+  args: {score: [score, score_simple]}
+calibration:
+  data: prediction
+  layout: single
+  height: 80
+  args: {}

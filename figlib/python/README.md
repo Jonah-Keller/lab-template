@@ -53,7 +53,7 @@ figlib.fmt_n_pct(45, 366)               # '45 (12.3%)'
 
 NEJM-only extras: `from figlib.nejm import add_y_break, auto_y_break, add_difference_bracket`.
 
-Demo data: `from figlib.demo import load_demo, demo_matrix`. Worked calls: `from figlib.examples import draw; draw("km", journal="nature")`.
+Demo data: `from figlib.demo import load_demo, demo_matrix`. Worked calls: `from figlib.examples import draw; draw("km", journal="nature")` (the calls live in `figlib/demo_data/examples.yaml`, shared with R).
 
 ## Gallery and tests
 

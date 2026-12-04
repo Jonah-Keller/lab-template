@@ -90,7 +90,7 @@ def test_forest_table_rules_and_squares():
     assert not any(isinstance(p, Rectangle) for p in outer.patches)   # no striping (shared has it)
     dotted = [ln for ln in ax.lines if ln.get_linestyle() not in ("-", "None")]
     assert len(dotted) == 1 and not dotted[0].get_clip_on()            # null line into the header
-    assert any(t.get_fontweight() == "bold" and t.get_text() == "Treatment better" for t in ax.texts)
+    assert any(t.get_fontweight() == "bold" and t.get_text() == "Favours treatment" for t in ax.texts)
 
 
 def test_forest_hollow_and_no_text_cols():
