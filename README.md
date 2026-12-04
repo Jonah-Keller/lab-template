@@ -26,10 +26,12 @@ How the pieces fit: `docs/ARCHITECTURE.md`. Student walkthrough: `docs/ONBOARDIN
 2. **Make your project** (answer the questions: title, names, lab, journal, R/Python/both, design, data source):
 
    ```bash
-   copier copy --trust ~/lab-template ~/projects/my-project
+   copier copy --trust gh:Jonah-Keller/lab-template ~/projects/my-project
    cd ~/projects/my-project
    git init && git add . && git commit -m "Start from lab template"
    ```
+
+   The template repository is private: ask the template owner to add your GitHub account, then sign in once with `gh auth login` and `gh auth setup-git`.
 
    `--trust` lets the template run `vendor/sync.sh`, which copies `figlib`, `stats`, the manuscript builder and your journal's skeleton into the project.
 

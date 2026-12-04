@@ -5,7 +5,7 @@ For students starting a project in the lab. Read once, then keep it open. Claude
 ## Day 1: set up (30 minutes)
 
 1. Install the tools: `uv` (Python), R (4.3 or later), Claude Code, and copier: `uv tool install copier`.
-2. Make the project: `copier copy --trust ~/lab-template ~/projects/<short-name>`. Answer the questions; pick the journal you are aiming for (you can change it later with `copier update`).
+2. Make the project: `copier copy --trust gh:Jonah-Keller/lab-template ~/projects/<short-name>`. The template repository is private: ask the template owner to add your GitHub account, then sign in once with `gh auth login` and `gh auth setup-git`. Answer the questions; pick the journal you are aiming for (you can change it later with `copier update`).
 3. `cd` into it, `git init && git add . && git commit -m "Start from lab template"`. From now on, stage explicit paths (`git add analysis/03_primary/03_cox.py`), never `git add -A`, and never commit anything in `data/`.
 4. Install packages (see the project README), then run the worked example: `./REGENERATE.sh --no-manuscript`. Open `results/` and look at what each stage wrote. Read `analysis/03_primary/03_cox.py` (or `.R`): this is the shape every script in your project will have.
 

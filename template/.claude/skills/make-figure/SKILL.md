@@ -22,8 +22,12 @@ Ask (or infer from the plan) the one sentence the figure must support, e.g. "Tre
 | Covariate balance / PS overlap | `love`, `ps_mirror` |
 | Many tests (proteins, genes) | `volcano`, `heatmap` |
 | Cohort flow | `consort` |
+| Discrimination of a risk model | `roc` (several scores in one panel, AUC in the legend) |
+| Calibration of predicted risk | `calibration` |
 
-The contract (arguments, defaults) is in the template's `docs/FIGURE_API.md`; the code is in `vendor/figlib/`. Look at an existing example first (`analysis/04_figures/`). If no panel fits, say so and ask; do not hand-build a new style.
+The contract (arguments, defaults) is `vendor/figlib/FIGURE_API.md`; the code is in `vendor/figlib/`.
+
+**Each journal draws with the figure code of the lab's own papers in that journal** (e.g. JAMA from the glp1-sah JAMA templates, Nature from gbm-testosterone and gotham). `panels.style_source()` / `fl_style_source()` lists, per panel, whether the journal's paper version or the shared layout is used and the source file. Whole multi-panel paper figures rebuilt on demo data are in `vendor/figlib/exemplars/<journal>__<paper>/` (`figure.py`, `figure.R`): copy their composition for a multi-panel figure. One worked call per panel is in `vendor/figlib/demo_data/examples.yaml`. Journal-only options (e.g. JAMA `hollow=`, Nature forest `summary=`) are in each function's docstring. Look at an existing example first (`analysis/04_figures/`). If no panel fits, say so and ask; do not hand-build a new style.
 
 ## 2. Build it
 

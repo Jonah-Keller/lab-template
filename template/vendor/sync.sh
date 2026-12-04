@@ -51,6 +51,8 @@ copy_dir() {  # copy_dir <src-subdir> <dst-subdir>; replaces the destination
 
 echo "vendor/sync.sh: $SRC -> $DST (journal: ${JOURNAL:-none})"
 copy_dir figlib vendor/figlib
+# the figure API contract travels with figlib, so Claude can read it inside a project
+[[ -f "$SRC/docs/FIGURE_API.md" && -d "$DST/vendor/figlib" ]] && cp "$SRC/docs/FIGURE_API.md" "$DST/vendor/figlib/FIGURE_API.md"
 copy_dir stats vendor/stats
 copy_dir tools/manuscript vendor/manuscript
 if [[ -n "$JOURNAL" ]]; then

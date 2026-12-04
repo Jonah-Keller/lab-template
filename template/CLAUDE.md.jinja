@@ -71,5 +71,8 @@ Every request re-sends the whole conversation, so what enters it stays, costs to
 | Which test for which question | `vendor/stats/PLAYBOOK.md` |
 | A statistic's key | `results/stats_manifest.yaml` (written by producers) |
 | Figure/table tokens | `manuscript/registry.yaml` |
+| The paper text | `manuscript/source/*.md` (main text, supplement, cover letter); token list in `manuscript/README.md` |
+| The Word files | `manuscript/submission/` (generated; never edit) |
+| Figure API and journal versions | `vendor/figlib/FIGURE_API.md`; `fl_style_source()` / `panels.style_source()`; paper figures in `vendor/figlib/exemplars/` |
 | Journal limits and style | `vendor/journals/{{ journal }}/journal.yaml` |
 | Template version | `vendor/VERSION`, `.copier-answers.yml` |
