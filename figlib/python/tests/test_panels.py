@@ -67,6 +67,7 @@ def test_journals_env_override(tmp_path, monkeypatch):
     ("jama", 0.0004, "P < .001"), ("jama", 0.04, "P = .04"),
     ("jns", 0.0004, "p < 0.001"), ("jns", 0.04, "p = 0.04"),
     ("nature", 0.0004, "P < 0.001"), ("nature", 0.04, "P = 0.04"),
+    ("natneuro", 0.0004, "P < 0.001"), ("natneuro", 0.04, "P = 0.04"),
 ])
 def test_fmt_p(journal, p, want):
     assert figlib.fmt_p(p, journal) == want

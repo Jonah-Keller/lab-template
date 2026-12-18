@@ -30,6 +30,17 @@ Paths starting `~/` are on the owner's machine. Never copy data, results or name
 | `template/analysis/lib/paths.py` | `~/KundishoraLab/brain-avm/genotype-phenotype/analysis/helper_scripts/paths.py` | pattern | 2026-12-03 |
 | `template/CLAUDE.md.jinja` | `~/KundishoraLab/brain-avm/genotype-phenotype/CLAUDE.md` | pattern | 2026-12-03 |
 | `template/config/study.yaml.jinja` | `~/NeuroVERT/trinetx-cohort-template/study.yaml` | pattern | 2026-12-03 |
+| `figlib/python/figlib/cortexkit/atlas.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/atlas.py` | adapted | 2026-12-18 |
+| `figlib/python/figlib/cortexkit/laminar.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/laminar.py` | adapted | 2026-12-18 |
+| `figlib/python/figlib/cortexkit/expression.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/expression.py` | adapted | 2026-12-18 |
+| `figlib/python/figlib/cortexkit/bridge.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/bridge.py` | adapted | 2026-12-18 |
+| `figlib/python/figlib/cortexkit/demo_atlas.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/demo.py` | adapted | 2026-12-18 |
+| `figlib/python/figlib/cortexkit/demo_laminar.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/demo2.py` | adapted | 2026-12-18 |
+| `figlib/python/figlib/cortexkit/demo_expression.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/demo3.py` | adapted | 2026-12-18 |
+| `figlib/python/figlib/cortexkit/README.md` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/README.md` | adapted | 2026-12-18 |
+| `figlib/python/tests/test_cortexkit.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/test_kit.py` | adapted | 2026-12-18 |
+| `figlib/python/tests/test_cortexkit.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/test_laminar.py` | adapted | 2026-12-18 |
+| `figlib/python/tests/test_cortexkit.py` | `~/KundishoraLab/merscope-cortical-transplant/CortexKit/test_expression.py` | adapted | 2026-12-18 |
 
 Not taken on purpose: the TriNetX/Cosmos SQL helpers in `~/labkit/R/trinetx.R` (`dated_concept_sql`, covariate windows) are data-source specific; a TriNetX project should start from `~/NeuroVERT/trinetx-cohort-template/` or sync labkit.
 

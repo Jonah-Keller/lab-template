@@ -122,3 +122,11 @@ def test_bar_ci_legend_outside_right():
 def test_grotta_connecting_bands():
     ax = _draw("grotta")
     assert _gids(ax).count("nature_connect_band") > 0
+
+
+def test_natneuro_uses_the_nature_versions():
+    from figlib import styles
+    from figlib.styles import nature, natneuro
+    for name in nature.SOURCES:
+        assert styles.impl(name, "natneuro") is getattr(nature, name)
+        assert styles.source(name, "natneuro").startswith(nature.SOURCES[name])

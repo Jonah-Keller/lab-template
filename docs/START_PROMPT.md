@@ -16,7 +16,7 @@ creates an account or repository, or pushes anything, and explain each step in o
 
 2. Ask me these questions in one go, suggesting answers where you can, then wait for my answers:
    project title; a short folder name (lowercase, dashes); my name; the PI; lab (kundishora,
-   neurovert, elab, other); target journal (nejm, jama, jns, nature); language (r, python, both);
+   neurovert, elab, other); target journal (nejm, jama, jns, nature, natneuro); language (r, python, both);
    study design (cohort, case_control, cross_sectional, rct_secondary, omics, other); data source;
    and whether I want to work from anywhere (browser or phone), which is the default.
 

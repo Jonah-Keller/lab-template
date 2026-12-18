@@ -15,7 +15,7 @@ uv pip install --python .venv/bin/python -e figlib/python --config-settings edit
 ```python
 import figlib, pandas as pd
 from figlib import panels
-figlib.use_journal("nejm")                                   # or jama, jns, nature
+figlib.use_journal("nejm")                                   # or jama, jns, nature, natneuro
 fig, axes = figlib.figure("double", height_mm=80)            # two panels side by side, mm exact
 panels.km(pd.read_csv("figlib/demo_data/survival.csv"), ax=axes[0])
 panels.forest(pd.read_csv("figlib/demo_data/subgroups.csv"), n="n", group="group", ax=axes[1])

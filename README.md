@@ -7,7 +7,7 @@ What is in it:
 | Folder | What |
 |---|---|
 | `template/` | the project a student gets (copier template): numbered analysis stages with a worked example in R and Python, `config/study.yaml`, Claude Code skills and hooks, `REGENERATE.sh` |
-| `figlib/` | figure library, one API in R and Python, journal profiles (NEJM, JAMA, JNS, Nature). Contract: `docs/FIGURE_API.md` |
+| `figlib/` | figure library, one API in R and Python, journal profiles (NEJM, JAMA, JNS, Nature, Nature Neuroscience; CortexKit atlas figures in Python). Contract: `docs/FIGURE_API.md` |
 | `stats/` | statistics playbook (`stats/PLAYBOOK.md`: which question, which model, which package) and thin helpers in R and Python |
 | `journals/` | manuscript skeletons and rules per journal (limits, number style, citation style) |
 | `tools/manuscript/` | Markdown + stats manifest + registry -> Word submission set |

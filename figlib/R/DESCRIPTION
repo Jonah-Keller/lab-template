@@ -1,6 +1,6 @@
 Package: figlib
 Type: Package
-Title: Journal-Styled Publication Figures (NEJM, JAMA, JNS, Nature)
+Title: Journal-Styled Publication Figures (NEJM, JAMA, JNS, Nature, Nature Neuroscience)
 Version: 0.1.0
 Authors@R: person("Lab", "Template", role = c("aut", "cre"), email = "lab@example.org")
 Description: One-line ggplot2 panels styled from journal profiles in

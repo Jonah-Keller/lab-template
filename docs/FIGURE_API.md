@@ -12,8 +12,9 @@ One profile per journal, defined once as data in `figlib/journals.yaml` and read
 | `jama` | `NeuroVERT/trinetx-cohort-template` (JAMA forest) | A, B, C | Arial | 8 | 86 | 178 | 230 |
 | `jns`  | `NeuroVERT/causal_ml` JNS packaging | A, B, C | Arial | 8 | 84 | 174 | 230 |
 | `nature` | `KundishoraLab/brain-avm/gotham` (+ `labkit/R/figure_style_nm.R`) | a, b, c | Arial | 7 | 89 | 183 | 247 |
+| `natneuro` | Nature-family panels of `nature`, plus CortexKit (`KundishoraLab/merscope-cortical-transplant/CortexKit`, Python only, section 7) | a, b, c | Arial | 7 | 89 | 183 | 247 |
 
-Each profile in `journals.yaml` holds: `font`, `base_size`, `title_size`, `tag_size`, `tag_case`, `line_width`, `widths_mm`, `max_height_mm`, `palette` (named, ordered: `primary, secondary, tertiary, quaternary, accent, neutral, light_neutral`), `ci_alpha`, `point_size`, `p_format` (`nejm`: "P<0.001 / P=0.04", `jama`: "P < .001 / P = .04", `jns`: "p < 0.001 / p = 0.04", `nature`: "P < 0.001 / P = 0.04"), `axis_style` (e.g. NEJM: open L axes, no grid), `save_formats` (default `[pdf, png]`, png at 600 dpi), `notes` (one line on what the journal asks for).
+Each profile in `journals.yaml` holds: `font`, `base_size`, `title_size`, `tag_size`, `tag_case`, `line_width`, `widths_mm`, `max_height_mm`, `palette` (named, ordered: `primary, secondary, tertiary, quaternary, accent, neutral, light_neutral`), `ci_alpha`, `point_size`, `p_format` (`nejm`: "P<0.001 / P=0.04", `jama`: "P < .001 / P = .04", `jns`: "p < 0.001 / p = 0.04", `nature` and `natneuro`: "P < 0.001 / P = 0.04"), `axis_style` (e.g. NEJM: open L axes, no grid), `save_formats` (default `[pdf, png]`, png at 600 dpi), `notes` (one line on what the journal asks for).
 
 ## 2. Activating a profile
 
@@ -51,7 +52,7 @@ Python may add NEJM-only blocks from `nejm_plots` (broken y axis, "Difference at
 
 ## 3b. Each journal draws with its own papers' code
 
-A panel call goes to the journal's own version when one exists: `figlib/python/figlib/styles/<journal>/` and `figlib/R/R/style_<journal>_*.R`, ported from the figure code of the lab's papers in that journal (see `docs/PORTING.md`). Otherwise it falls back to the shared layout. `panels.style_source()` / `fl_style_source()` list which version you get and the source file. The shared layouts stay reachable as `panels.shared["km"]` / `fl_km_shared()`. Whole multi-panel figures from the papers, rebuilt on demo data, are in `figlib/exemplars/<journal>__<paper>/`.
+A panel call goes to the journal's own version when one exists: `figlib/python/figlib/styles/<journal>/` and `figlib/R/R/style_<journal>_*.R`, ported from the figure code of the lab's papers in that journal (see `docs/PORTING.md`). Otherwise it falls back to the shared layout. `panels.style_source()` / `fl_style_source()` list which version you get and the source file. The shared layouts stay reachable as `panels.shared["km"]` / `fl_km_shared()`. Whole multi-panel figures from the papers, rebuilt on demo data, are in `figlib/exemplars/<journal>__<paper>/`. `natneuro` is a Nature-family journal: its panel versions are the `nature` ones (same source), and it adds the whole-page CortexKit figures (section 7).
 
 ## 4. Composition and saving
 
@@ -67,3 +68,59 @@ A panel call goes to the journal's own version when one exists: `figlib/python/f
 ## 6. Demo data and gallery
 
 `figlib/demo_data/` holds small **synthetic** CSVs (no real participants), written by `make_demo_data.py`: `survival`, `subgroups`, `continuous`, `group_means`, `diffexp`, `heatmap` (features x samples matrix), `balance`, `propensity`, `ordinal`, `trajectory`, `spline`, `consort`, `prediction`. `demo_data/examples.yaml` holds one worked call per panel and is read by **both** languages (Python `figlib.examples`, R `make_gallery.R`), so the R and Python gallery images come from the same call on the same data. Change a call there, never in one language. Both galleries render every panel × every journal into `figlib/gallery/{python,R}/<journal>/<panel>.png`, and `figlib/gallery/index.html` shows them side by side.
+
+## 7. CortexKit (Python only, Nature Neuroscience)
+
+`figlib.cortexkit` draws three whole-page figures for single-cell and spatial atlas papers in the Nature Neuroscience look (`natneuro`). Each page is a fixed layout in absolute design coordinates with a top-left origin; panels are cropped from the page, not composed from separate axes. Vendored from the lab's MERSCOPE project (`tools/PROVENANCE.md`); the drawing code is unchanged. Python only (see "Why no R twin" below).
+
+| Figure | Module | Design space | Panels | Compose |
+|---|---|---|---|---|
+| cell atlas | `cortexkit.atlas` | 2048 x 1835 | a workflow schematic, b H1 UMAP, c H2 UMAP, legend, d spatial tiles, e marker dotplot, f correspondence heatmap | `atlas.compose(cells, markers, links, cfg, workflow=None, width=10.24, dpi=200, panels=tuple(BOX))` |
+| laminar organisation | `cortexkit.laminar` | 1999 x 2048 | a–g: spatial maps, ridgelines and violins by cortical depth | `laminar.compose(cells, cfg, width=W/200, dpi=200, panel=None, auto=False)` |
+| depth-resolved expression | `cortexkit.expression` | 2048 x 1831 | a marker table, b weighted violins, c z-score maps, d–e layer heatmaps, f schematic, g paired abundance, h dotplot | `expression.compose(cells, cfg, width=10.24, dpi=200, panel=None)` |
+
+Package-level helpers (`from figlib import cortexkit as ck`):
+
+- `ck.demo_data(name, seed=42, n=None)`: synthetic inputs generated in memory (atlas: `(cells, markers, links, cfg)`, 420,000 cells unless `n`; laminar and expression: `(cells, cfg)`). No data files are shipped.
+- `ck.read(name, folder)`: read a `--data` folder. `ck.demo_<name>.write(folder)` writes the demo in that layout as a starting template.
+- `ck.figure(name, data=None, panel=None, width=None, dpi=200, workflow=None, estimate=False)`: compose one page (demo data by default).
+- `ck.save(fig, path, name, panel=None, dpi=None)`: one file through the module's own `save()` (`pdf.fonttype` 42, SVG text kept as text, crop to `panel`). `ck.save_all(fig, stem, name, formats=("pdf", "png"))` writes `stem.pdf` + `stem.png` like `figlib.save`.
+- Fonts: Arial, then Liberation Sans, then DejaVu Sans. Text sizes scale with page width (at the default width 20 design units are about 7 pt). Dense points and heatmaps are rasterized; text, lines and legends stay vector.
+
+### Input tables
+
+**atlas** (folder: `cells.csv[.gz]`, `markers.csv`, `links.csv`, `style.json`)
+
+| Table | Columns |
+|---|---|
+| cells | `u`, `v` precomputed UMAP (v up); `type` H2 label; `row`, `col` spatial grid labels; `x`, `y` µm (y down), blank for embedding-only cells |
+| markers | complete grid of `type`, `gene`, `pct` (0–100, dot area), `mean` (colour); gene order = first appearance |
+| links | index `type`, one column per reference group; nonnegative counts or weights, each row normalised to 1 |
+| cfg (`style.json`) | `classes` (H1 colours), `types` (class -> {H2: colour}), `order` (rows of e, f), `rows`, `cols` (1–4), `borders`, `layers`; optional `labels`, `leaders`, `tiles` (`width_um`, `center_um`, `bounds`, `size`), `heights`, `bar_um`, `expression_range`, `expression_ticks`, `reference_colors`, `umap_size`, `umap_alpha`, `spatial_size`, `workflow` (string replacements in the schematic) |
+
+Panel a is the editable schematic by default; `workflow=` takes a callable `(ax, cfg)` or a path to your own unlettered PNG/JPEG (2048 x 707 or a multiple).
+
+**laminar** (folder: `cells.csv[.gz]`, `laminar.json`): one row per cell with `sample` (key into `cfg["samples"]`), `subtype` (H3; unselected subtypes are grey), `x`, `y` (µm, right and down), `cd` (cortical depth, 0 deep to 1 superficial; blank outside the plate). cfg: `series`, `comparison`, `last`, `samples` (per sample `stage`, `area`, `view` [left, top, width µm], `layers` superficial to deep, descending `bounds`, `markers` for bound estimation, optional `arrows`), `groups` and `colors` (each keyed `mature`, `young`, `et`, `deep`, `upper`, `inter`), `bar_um`, `titles`, `marker_title`, `bandwidth`, `violin_bandwidth`. `auto=True` (CLI `--estimate`) replaces layer bounds with midpoints between smoothed marker peaks, for exploration only; `laminar.prepare(cells, cfg, auto=True)[1]["samples"]` returns them.
+
+**expression** (folder: `cells.csv[.gz]`, `expression.json`): one row per cell with `sample`, `stage`, `area`, `layer`, `cell_class`, `subtype`, `x`, `y` (µm), `cd` (1 superficial to 0 deep), `tangent` (0–1 across the section), `depth` (from the surface inward), optional `plot_depth`, and one nonnegative numeric column per gene in `expression.genes(cfg)`. cfg: `stages`, `areas`, `layers`, `genes`, `violins`, `dot_genes`, `dot_areas`, `dot_labels`, `dot_stages`, `eligible`, `focus`, `pairs`, `regions`, `region_labels`, `selected`, `table`, `codes`, `annotations`, `arrows`, `guides`, `highlights`, `bandwidth`, `zrange`, `bar_um`, `adult_title`, `fetal_title` (the demo config shows every key). The numbers behind the panels are exposed: `weighted_profile`, `zscore`, `summary` (replicate means per layer), `abundance`, `dot_stats` (mean and percent expressing).
+
+### AnnData bridge
+
+No clustering, depth estimation or reference mapping is done; supply them in `obs`/`obsm`.
+
+- atlas: `bridge.from_anndata(adata, genes, cell_type=, row=, col=, reference=, umap="X_umap", spatial="spatial", um_per_unit=1, layer=None) -> (cells, markers, links)`; `bridge.style(cells, hierarchy, bar_um=500) -> cfg`.
+- laminar: `laminar.from_anndata(adata, sample=, subtype=, cd=, spatial=, um_per_unit=1.0) -> cells`.
+- expression: `expression.from_anndata(adata, cfg, columns={...}, spatial=, um_per_unit=1, layer=None) -> cells` (densifies only the requested genes).
+
+### Command line
+
+```sh
+python -m figlib.cortexkit atlas|laminar|expression --out file.pdf [--data folder] [--panel x] [--dpi n]
+    [--width inches] [--workflow my.png] [--estimate] [--write-demo folder]
+```
+
+Without `--data` the seed-42 demo is generated in memory. The output suffix (`.pdf`, `.png`, `.svg`) sets the format.
+
+### Why no R twin
+
+The R/Python parity rule covers panels (sections 3–5). CortexKit pages are whole-page layouts in absolute coordinates, tuned to one paper's single-cell/spatial atlas look, with hundreds of thousands of rasterized points; a second implementation in ggplot2 would be a separate figure, not a twin. R users call it through reticulate (`ck <- reticulate::import("figlib.cortexkit")`) or the command line above. Gallery: `figlib/gallery/python/natneuro/cortexkit_{atlas,laminar,expression}.png`, built by `figlib/python/make_gallery.py`.

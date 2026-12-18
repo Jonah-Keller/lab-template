@@ -4,6 +4,8 @@ figure per journal, and the side-by-side index (figlib/gallery/index.html).
     .venv/bin/python figlib/python/make_gallery.py            # all journals
     .venv/bin/python figlib/python/make_gallery.py nejm       # one journal
 
+The natneuro section also gets the three CortexKit pages (cortexkit_*.png, Python only).
+
 Also reports panels whose drawing spills outside the figure box (a layout check that does not
 need anyone to look at the PNGs).
 """
@@ -27,6 +29,8 @@ from figlib.examples import EXAMPLES, call_string, draw  # noqa: E402
 GALLERY = Path(__file__).resolve().parent.parent / "gallery"
 DPI = 200          # gallery previews; figlib.save uses the profile's 600 dpi by default
 COMPOSITE = ("km", "volcano", "violin", "love")
+CORTEXKIT_JOURNAL = "natneuro"   # CortexKit whole-page figures (Python only) live in this section
+CORTEXKIT_DPI = 120              # keeps each page PNG under 1.5 MB
 
 
 def _spill(fig, tol_pt=1.0):
@@ -65,6 +69,48 @@ def render_journal(journal: str) -> list[str]:
     figlib.save(fig, out_dir / "composite", formats=["png"], dpi=DPI, close=True)
     plt.close("all")
     return problems
+
+
+def render_cortexkit() -> list[str]:
+    """The three CortexKit pages on their in-memory demo data (seed 42)."""
+    from figlib import cortexkit as ck
+
+    out_dir = GALLERY / "python" / CORTEXKIT_JOURNAL
+    out_dir.mkdir(parents=True, exist_ok=True)
+    problems = []
+    for name in ck.FIGURES:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            fig = ck.figure(name, dpi=CORTEXKIT_DPI)
+            ck.save(fig, out_dir / f"cortexkit_{name}.png", name, dpi=CORTEXKIT_DPI)
+            plt.close(fig)
+        problems += [f"cortexkit/{name}: {w.message}" for w in caught]
+    return problems
+
+
+def _cortexkit(journal):
+    """Cards for the CortexKit block (Nature Neuroscience section only)."""
+    if journal != CORTEXKIT_JOURNAL:
+        return ""
+    calls = {
+        "atlas": "ck.atlas.compose(cells, markers, links, cfg)",
+        "laminar": "ck.laminar.compose(cells, cfg)",
+        "expression": "ck.expression.compose(cells, cfg)",
+    }
+    cards = []
+    for name, call in calls.items():
+        src = f"python/{journal}/cortexkit_{name}.png"
+        cards.append(
+            f'<div class="card"><h3>{name}</h3><figure><figcaption>Python</figcaption>'
+            f'<div class="img"><img src="{src}" alt="CortexKit {name}" loading="lazy" '
+            f'onerror="missing(this)"></div></figure>'
+            f'<code>{html.escape(call)}</code>'
+            f'<code>python -m figlib.cortexkit {name} --out {name}.pdf</code></div>')
+    return ('<div class="ex"><h2>Nature Neuroscience: CortexKit (Python only)</h2>'
+            '<p class="note">Whole-page single-cell / spatial atlas figures drawn in absolute page '
+            'coordinates, on synthetic demo data (seed 42). No R twin: R users call them through '
+            'reticulate or the command line. See docs/FIGURE_API.md section 7.</p>'
+            f'<div class="grid">{"".join(cards)}</div></div>')
 
 
 CSS = """
@@ -169,7 +215,7 @@ def write_index(journals):
         n_j = sum(1 for r in panels.style_source(journal=j) if r[2] == "journal")
         sections.append(f'<section id="{j}" hidden><p class="note">{html.escape(prof["notes"])} '
                         f'<b>{n_j} of {len(panels.PANELS)}</b> panels use this journal\'s own paper code.</p>'
-                        f'{_exemplars(j)}<h2>Panels</h2><div class="grid">{"".join(cards)}</div></section>')
+                        f'{_exemplars(j)}{_cortexkit(j)}<h2>Panels</h2><div class="grid">{"".join(cards)}</div></section>')
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>figlib gallery</title><style>{CSS}</style></head><body>'
@@ -187,6 +233,8 @@ def main(argv):
     problems = []
     for j in journals:
         problems += render_journal(j)
+    if CORTEXKIT_JOURNAL in journals:
+        problems += render_cortexkit()
     write_index(figlib.journals())
     n = sum(1 for _ in (GALLERY / "python").rglob("*.png"))
     print(f"gallery: {n} PNGs under {GALLERY / 'python'}; index at {GALLERY / 'index.html'}")

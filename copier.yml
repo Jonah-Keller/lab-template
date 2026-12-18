@@ -93,6 +93,7 @@ journal:
     JAMA (and JAMA Neurology): jama
     Journal of Neurosurgery: jns
     Nature / Nature Medicine: nature
+    Nature Neuroscience: natneuro
   default: nejm
 
 languages:

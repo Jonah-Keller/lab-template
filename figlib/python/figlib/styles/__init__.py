@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import importlib
 
-JOURNALS = ("nejm", "jama", "jns", "nature")
+JOURNALS = ("nejm", "jama", "jns", "nature", "natneuro")
 
 
 def module(journal: str):

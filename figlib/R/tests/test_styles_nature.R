@@ -104,5 +104,12 @@ check("bar_ci: dodged columns with a legend on the right",
 gr <- panels$grotta[[1]]
 check("grotta: translucent connecting bands", "GeomPolygon" %in% geoms(gr))
 
+ss <- fl_style_source(journal = c("nature", "natneuro"))
+nat <- ss[ss$journal == "nature" & ss$implementation == "journal", "panel"]
+nn <- ss[ss$journal == "natneuro" & ss$implementation == "journal", "panel"]
+check("natneuro: every nature version is also the natneuro version", setequal(nat, nn))
+check("natneuro: dispatches to the nature version",
+      identical(body(.fl_style_impl("km", "natneuro")), body(.fl_style_impl("km", "nature"))))
+
 cat(sprintf("\n%d passed, %d failed\n", n_pass, length(fails)))
 if (length(fails)) quit(status = 1)

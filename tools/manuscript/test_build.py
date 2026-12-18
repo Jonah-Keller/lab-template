@@ -28,6 +28,7 @@ EXPECT = {   # journal: (P value as printed, supplementary-figure label, estimat
     "jama": ("P = .003", "eFigure 1", "0.66-0.92"),
     "jns": ("p = 0.003", "Figure S1", "0.66–0.92"),
     "nature": ("P = 0.003", "Extended Data Fig. 1", "0.66–0.92"),
+    "natneuro": ("P = 0.003", "Extended Data Fig. 1", "0.66–0.92"),
 }
 DOCS = ("main_text", "main_materials", "supplementary", "cover_letter")
 

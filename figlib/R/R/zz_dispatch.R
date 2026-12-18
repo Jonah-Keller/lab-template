@@ -20,7 +20,7 @@
 #' Which implementation a panel uses for a journal, and where it came from.
 #' @return a data frame: panel, journal, implementation ("journal" or "shared"), source.
 #' @export
-fl_style_source <- function(panel = .fl_panels, journal = c("nejm", "jama", "jns", "nature")) {
+fl_style_source <- function(panel = .fl_panels, journal = c("nejm", "jama", "jns", "nature", "natneuro")) {
   g <- expand.grid(panel = panel, journal = journal, stringsAsFactors = FALSE)
   g$implementation <- ifelse(mapply(function(p, j) !is.null(.fl_style_impl(p, j)), g$panel, g$journal),
                              "journal", "shared")
@@ -41,6 +41,21 @@ local({
     body(f) <- substitute({ .cl <- match.call(); .cl[[1]] <- as.name(N); eval(.cl, parent.frame()) },
                           list(N = paste0("fl_", p, "_jns")))
     assign(paste0("fl_", p), f, envir = env)
+  }
+})
+
+# Nature Neuroscience is a Nature-family journal: every fl_<panel>_nature is also its version, with the
+# same source (FIGURE_API.md section 3b). CortexKit, its whole-page atlas figures, is Python only.
+local({
+  env <- environment(.fl_style_impl)
+  for (p in .fl_panels) {
+    f <- paste0("fl_", p, "_nature")
+    if (!exists(f, envir = env, inherits = FALSE)) next
+    assign(paste0("fl_", p, "_natneuro"), get(f, envir = env), envir = env)
+    k <- paste("nature", p, sep = "::")
+    if (exists(k, envir = .fl_sources, inherits = FALSE))
+      assign(paste("natneuro", p, sep = "::"), paste(get(k, envir = .fl_sources), "(as nature)"),
+             envir = .fl_sources)
   }
 })
 

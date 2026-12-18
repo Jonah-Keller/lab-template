@@ -47,7 +47,7 @@ eq("n pct", fmt_n_pct(12, 40), "12 (30.0%)")
 eq("n pct vector", fmt_n_pct(c(1, 3), 3, digits = 0), c("1 (33%)", "3 (100%)"))
 
 # ---- profiles --------------------------------------------------------------------------
-check("four profiles", setequal(names(.fl_profiles()), c("nejm", "jama", "jns", "nature")))
+check("five profiles", setequal(names(.fl_profiles()), c("nejm", "jama", "jns", "nature", "natneuro")))
 fl_use_journal("nature")
 check("active profile", identical(fl_journal()$key, "nature"))
 check("theme base size", fl_theme("nejm")$text$size == 8 && fl_theme("nature")$text$size == 7)

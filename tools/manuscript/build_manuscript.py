@@ -566,7 +566,7 @@ def build(project: Path, journal_key: str | None, journals_dir: Path, strict=Fal
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--project", default=".", help="project root (default: .)")
-    ap.add_argument("--journal", help="nejm | jama | jns | nature (default: journal: in metadata.yaml)")
+    ap.add_argument("--journal", help="nejm | jama | jns | nature | natneuro (default: journal: in metadata.yaml)")
     ap.add_argument("--journals-dir", help="folder holding <journal>/journal.yaml (default: found)")
     ap.add_argument("--init", action="store_true", help="copy the journal's templates into manuscript/source/")
     ap.add_argument("--force", action="store_true", help="with --init: overwrite existing sources")
