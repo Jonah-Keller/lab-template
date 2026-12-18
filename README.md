@@ -13,7 +13,7 @@ What is in it:
 | `tools/manuscript/` | Markdown + stats manifest + registry -> Word submission set |
 | `tools/sync_from_sources.sh` | reports drift between template files and the lab projects they came from |
 
-How the pieces fit: `docs/ARCHITECTURE.md`. Student walkthrough: `docs/ONBOARDING.md`.
+**New student? Paste the prompt in [`docs/START_PROMPT.md`](docs/START_PROMPT.md) into Claude Code.** How the pieces fit: `docs/ARCHITECTURE.md`. Student walkthrough: `docs/ONBOARDING.md`.
 
 ## Quick start (10 minutes)
 
