@@ -31,8 +31,6 @@ How the pieces fit: `docs/ARCHITECTURE.md`. Student walkthrough: `docs/ONBOARDIN
    git init && git add . && git commit -m "Start from lab template"
    ```
 
-   The template repository is private: ask the template owner to add your GitHub account, then sign in once with `gh auth login` and `gh auth setup-git`.
-
    `--trust` lets the template run `vendor/sync.sh`, which copies `figlib`, `stats`, the manuscript builder and your journal's skeleton into the project.
 
 3. **Install the analysis packages**:
