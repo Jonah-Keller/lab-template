@@ -7,6 +7,10 @@ Blocks:
   - Bash read utilities (cat, head, tail, less, more, sed, awk, cut, column, xxd, strings, sort, uniq)
     aimed at those files, and `< file` redirections from them
   - Write / Edit into data/raw/ (raw data is read-only)
+  - `git add -f` / `--force` (would stage ignored data or secrets) and `git add` of anything under data/
+  - in a Claude Code cloud session (CLAUDE_CODE_REMOTE=true) whose config/study.yaml does not set
+    data.cloud_ok: true: downloads into data/ (curl, wget, scp, rsync, gsutil, aws s3, rclone), so only
+    data cleared for outside servers reach the cloud (docs/REMOTE.md)
 
 Allowed by design: running a script that reads the data and prints aggregates
 (`python analysis/...`, `Rscript analysis/...`). The models must see the rows;
@@ -16,8 +20,10 @@ Pattern and protocol follow ~/ELab/BioMe-APOE-Tau/.claude/hooks/egress_context_g
 (simplified: path-based, no header sniffing). Exit 2 + stderr blocks the call.
 """
 import json
+import os
 import re
 import sys
+from pathlib import Path
 
 SECRET = re.compile(r"(^|[/\s'\"])(_private_phi(/|\b)|\.env(\.[\w-]+)?(\s|$|['\"])|data/config\.json|"
                     r"[\w-]*(credential|secret|token)s?[\w-]*\.(json|ya?ml|txt|csv)|id_rsa|\.pem\b)", re.I)
@@ -31,6 +37,25 @@ MSG_SECRET = ("Blocked: that path holds secrets or identifiers (_private_phi/, .
 MSG_DATA = ("Blocked: that is patient-level data. Do not read rows into the conversation. Write or run a script "
             "that prints aggregates (counts, summary(), describe(), table(useNA='ifany')), with counts under "
             "privacy.min_cell masked.")
+
+
+GIT_ADD = re.compile(r"\bgit\s+add\b([^|;&\n]*)")
+FETCH = re.compile(r"\b(curl|wget|scp|rsync|gsutil|rclone|aws\s+s3)\b[^|;&\n]*(^|[\s'\"=/])data/", re.M)
+MSG_CLOUD = ("Blocked: this is a cloud session and config/study.yaml does not set data.cloud_ok: true, so no "
+             "data may be downloaded into data/. Use the demo data, or (only if the data-use agreement allows "
+             "data on an outside server) have the student set data.cloud_ok, cloud_cleared_by and "
+             "cloud_sources; tools/cloud/fetch_data.py then downloads it. See docs/REMOTE.md.")
+
+
+def cloud_ok() -> bool:
+    """True when config/study.yaml has data.cloud_ok: true (stdlib only: a line match inside data:)."""
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
+    try:
+        text = (root / "config" / "study.yaml").read_text()
+    except OSError:
+        return False
+    block_ = re.search(r"(?ms)^data:\s*\n(.*?)(?=^\S)", text + "\nend:")
+    return bool(block_ and re.search(r"(?m)^\s+cloud_ok:\s*true\b", block_.group(1)))
 
 
 def block(msg: str) -> int:
@@ -54,6 +79,15 @@ def main() -> int:
                 return block(MSG_DATA)
         if re.search(r"<\s*['\"]?\S*data/(raw|interim|processed)/\S*" + TABULAR, cmd):
             return block(MSG_DATA)
+        for m in GIT_ADD.finditer(cmd):
+            args = m.group(1)
+            if re.search(r"(^|\s)(-f|--force)\b", args):
+                return block("Blocked: git add --force would stage files .gitignore keeps out (data, secrets). "
+                             "Stage explicit, non-data paths.")
+            if re.search(r"(^|[\s'\"])(\./)?data/(?!\S*README\.md)", args):
+                return block("Blocked: nothing under data/ is committed. Commit the code and results instead.")
+        if os.environ.get("CLAUDE_CODE_REMOTE") == "true" and FETCH.search(cmd) and not cloud_ok():
+            return block(MSG_CLOUD)
         return 0
     path = str(ti.get("file_path") or ti.get("path") or "")
     target = " " + path + " " + str(ti.get("pattern") if tool == "Glob" else "") + " " + str(ti.get("glob") or "")

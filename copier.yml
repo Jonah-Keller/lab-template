@@ -1,5 +1,5 @@
 # Lab project template. A student runs
-#   copier copy --trust ~/lab-template my-project
+#   copier copy --trust gh:Jonah-Keller/lab-template my-project
 # answers the questions below, and gets a project that already knows the lab's
 # pipeline, figure library, statistics helpers and journal manuscript skeleton.
 # `copier update --trust` later pulls template fixes into the project.
@@ -36,8 +36,13 @@ _message_after_copy: |
 
   Next:
     cd {{ _copier_conf.dst_path }}
+  {%- if remote_first %}
+    ./tools/cloud/go_remote.sh    # first commit, private GitHub repo, then the claude.ai/code steps
+                                  # (work from the browser or the Claude phone app; docs/REMOTE.md)
+  {%- else %}
     git init && git add . && git commit -m "Start from lab template"   # first commit (.gitignore keeps data out); afterwards stage explicit paths
-    claude                                                             # open Claude Code here
+  {%- endif %}
+    claude                        # or open Claude Code here on this computer
     /plan-analysis                                                     # first thing to type
 
   Read docs/ONBOARDING.md in the template, or README.md here.
@@ -52,6 +57,13 @@ project_slug:
   help: Short folder-safe name (lowercase, dashes)
   default: "{{ project_name.lower().strip().replace(' ', '-') | regex_replace('[^a-z0-9-]', '') }}"
   validator: "{% if not (project_slug | regex_search('^[a-z0-9][a-z0-9-]*$')) %}Lowercase letters, digits and dashes only{% endif %}"
+
+remote_first:
+  type: bool
+  help: >-
+    Work from anywhere? Puts the project on GitHub (private) for Claude Code cloud sessions
+    (claude.ai/code and the Claude phone app) and commits figures and Word files so you can open them there
+  default: true
 
 pi_name:
   type: str

@@ -16,7 +16,9 @@
       "Bash(python vendor/stats/tests/test_parity.py:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(git fetch:*)",
+      "Bash(git switch:*)"
     ]
   },
   "hooks": {
@@ -49,6 +51,18 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/after_edit_checks.py\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/tools/cloud/session_start.sh\"",
+            "timeout": 600,
+            "statusMessage": "cloud session: installing packages"
           }
         ]
       }

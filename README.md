@@ -31,6 +31,8 @@ How the pieces fit: `docs/ARCHITECTURE.md`. Student walkthrough: `docs/ONBOARDIN
    git init && git add . && git commit -m "Start from lab template"
    ```
 
+   To work from anywhere (browser or the Claude phone app), run `./tools/cloud/go_remote.sh` in the new project instead of the `git init` line: it creates a private GitHub repository and prints the claude.ai/code setup (`docs/REMOTE.md` in the project).
+
    `--trust` lets the template run `vendor/sync.sh`, which copies `figlib`, `stats`, the manuscript builder and your journal's skeleton into the project.
 
 3. **Install the analysis packages**:

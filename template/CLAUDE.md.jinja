@@ -62,6 +62,15 @@ Every request re-sends the whole conversation, so what enters it stays, costs to
 - Never read, print or commit `_private_phi/`, `.env`, `data/config.json` or credential files. `data/raw/` is read-only.
 - No real names, MRNs or dates of birth in code, docs, commit messages or chat.
 
+## Working from the phone (cloud sessions)
+
+`CLAUDE_CODE_REMOTE=true` means this is a cloud session (claude.ai/code or the phone app); the start-up hook has printed what is installed and which data are present. The student may be on a phone, so:
+
+- **Data:** with `data.cloud_ok: false` (the default) only the demo data exist here. Never download, paste or ask for real data; say which steps need a run on the laptop or Minerva/PMACS. With `cloud_ok: true`, use only the files `tools/cloud/fetch_data.py` put in `data/raw/`. Rules in `docs/REMOTE.md`.
+- **Finish each task with a pushed branch:** in a cloud session the student's task counts as the request to commit its result. Run `/verify`, commit explicit paths (figures and Word files included in a remote-first project) to the session's branch, and push. Never commit to `main` directly, and never leave work only in the session.
+- **Report for a small screen:** a few lines on what changed, the key numbers from `results/stats_manifest.yaml`, the files to open on GitHub, and anything the student must decide. No long tables or code in chat.
+- If R or pandoc is missing, say so and point to `tools/cloud/environment_setup.sh`; don't install system packages ad hoc.
+
 ## Where things are
 
 | Need | Look in |
@@ -75,4 +84,5 @@ Every request re-sends the whole conversation, so what enters it stays, costs to
 | The Word files | `manuscript/submission/` (generated; never edit) |
 | Figure API and journal versions | `vendor/figlib/FIGURE_API.md`; `fl_style_source()` / `panels.style_source()`; paper figures in `vendor/figlib/exemplars/` |
 | Journal limits and style | `vendor/journals/{{ journal }}/journal.yaml` |
+| Cloud sessions (phone / web) | `docs/REMOTE.md`, `tools/cloud/` |
 | Template version | `vendor/VERSION`, `.copier-answers.yml` |

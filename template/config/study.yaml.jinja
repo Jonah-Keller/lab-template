@@ -24,6 +24,14 @@ data:
   use_demo: true            # 00_setup copies vendor/figlib/demo_data/*.csv into data/raw/demo/. Set false for real data.
   raw_file: data/raw/demo/survival.csv   # relative to the project root; never an absolute path
   id: id
+  # Cloud sessions (Claude Code on the web / phone, docs/REMOTE.md). Off by default: a cloud session
+  # then runs on the demo data only. Set cloud_ok: true ONLY when the data-use agreement and IRB allow
+  # the data on an outside server (aggregate or de-identified exports; never UKB, All of Us, Cosmos or PHI).
+  cloud_ok: false
+  cloud_cleared_by: ""      # who confirmed the DUA allows it, and when (e.g. "PI, 2026-12-18")
+  cloud_sources: []         # files the cloud session downloads at start, e.g.
+  #  - url: https://data.example.org/export/cohort.csv   # host listed under the environment's network secrets
+  #    dest: data/raw/cohort.csv
 
 cohort:                     # inclusion rules, applied in order; each becomes a CONSORT box
   inclusion:                # expr: one comparison on one column (works in pandas and R alike)

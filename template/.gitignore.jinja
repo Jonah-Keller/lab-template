@@ -48,9 +48,14 @@ Rplots.pdf
 ~$*
 
 # --- Generated (rebuilt by REGENERATE.sh) ---
+{%- if remote_first %}
+# remote_first: figures (PNG) and the Word files are committed, so a cloud session's results can be
+# opened on GitHub or the phone. They are aggregate outputs only (no rows, small cells masked).
+{%- else %}
 results/**/*.png
 manuscript/submission/**
 !manuscript/submission/README.md
+{%- endif %}
 *.yaml.tmp
 
 # --- Claude Code local settings ---

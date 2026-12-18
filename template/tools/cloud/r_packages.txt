@@ -1,0 +1,12 @@
+# R packages a cloud session installs (environment_setup.sh installs these into the cached image;
+# session_start.sh adds any that are missing). Add a project's own packages here, one per line.
+yaml
+here
+survival
+MatchIt
+MASS
+ggplot2
+patchwork
+flextable
+officer
+systemfonts
