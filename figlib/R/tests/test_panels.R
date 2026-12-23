@@ -57,7 +57,8 @@ check("unknown journal errors", inherits(try(fl_journal("lancet"), silent = TRUE
 out <- file.path(tempdir(), "figlib_tests")
 expected <- c("forest", "km", "violin", "boxdot", "scatter_fit", "bar_ci", "estimates", "dumbbell",
               "volcano", "heatmap", "love", "ps_mirror", "spline", "trajectory", "grotta", "consort",
-              "roc", "calibration")
+              "roc", "calibration", "dotplot", "embedding", "spatial_map", "lollipop", "network", "upset",
+              "sankey", "manhattan")
 for (j in names(.fl_profiles())) {
   fl_use_journal(j)
   panels <- suppressWarnings(fl_gallery_panels(j))
@@ -109,6 +110,41 @@ w <- tryCatch(fl_save(fl_boxdot(cont), file.path(out, "tall"), height_mm = 999, 
 check("fl_save caps height with warning", identical(w, "warned"))
 check("fl_save strips extension", basename(fl_save(fl_boxdot(cont), file.path(out, "x.pdf"),
                                                    formats = "pdf")) == "x.pdf")
+
+# ---- cell, link and ranked panels (same expected values as python/tests/test_new_panels.py) --------
+cells <- .demo("cells"); mk <- .demo("markers"); mem <- .demo("membership"); gw <- .demo("gwas")
+co <- .fl_combinations(data.frame(a = c(1, 1, 1, 0, 0), b = c(0, 0, 1, 1, 0)), c("a", "b"))
+check("upset combinations", identical(co$n, c(2L, 1L, 1L)) && identical(co$a, c(1L, 1L, 0L)) &&
+        identical(co$b, c(0L, 1L, 1L)))
+co <- .fl_combinations(mem, c("Proteomics", "MRI", "Genotype", "Cognition"))
+eq("upset demo counts", c(nrow(co), co$n[1], sum(co$n)), c(15L, 72L, sum(rowSums(mem[, -1]) > 0)))
+mm <- .fl_masked(c(0, 1, 10, 11, 1200), 11)
+eq("small counts masked", mm$text, c("0", "<11", "<11", "11", "1,200"))
+eq("masked counts drawn at min_cell", mm$drawn, c(0, 11, 11, 11, 1200))
+eq("no masking by default", .fl_masked(3, NULL)$text, "3")
+bars <- fl_upset(mem, sets = names(mem)[-1], min_cell = 20)$data
+check("upset draws no masked height", all(bars$y >= 20))
+o <- .fl_chrom_order(c("chr10", "2", "X", "1", "MT"))
+eq("chromosome order", o$order, c("1", "2", "10", "X", "MT"))
+d <- data.frame(chrom = "1", pos = c(1e6, 3e6, 9e6, 2e7), p = c(1e-9, 1e-12, 1e-10, 1e-3), lab = letters[1:4])
+eq("one label per locus", .fl_top_loci(d, 5e-8, 5)$lab, c("b", "c"))
+check("embedding numeric", builds(fl_embedding(cells, color = "expression")))
+check("embedding legend", builds(fl_embedding(cells, color = "cell_type", label = FALSE)))
+cells$z <- cells$expression - 1
+check("embedding signed", builds(fl_embedding(cells, color = "z")))
+check("embedding no colour", builds(fl_embedding(cells)))
+check("spatial map groups, y up", builds(fl_spatial_map(cells, "x_um", "y_um", "cell_type", 100, flip_y = FALSE)))
+mk$fold <- 2^mk$log2fc
+check("dotplot numeric x", builds(fl_dotplot(mk[mk$cell_type == "Neuron", ], "fold", "gene", "pct", "log2fc")))
+check("dotplot sequential", builds(fl_dotplot(mk, "cell_type", "gene", "pct", "pct", diverging = FALSE)))
+check("lollipop plain", builds(fl_lollipop(.demo("enrichment"), "term", "nes", sort = FALSE)))
+nd <- .demo("nodes"); nd$x <- seq_len(nrow(nd)); nd$y <- (nd$x * 7) %% 5
+check("network xy, numeric colour", builds(fl_network(.demo("edges"), nodes = nd, node_color = "log2fc", layout = "xy")))
+check("network without nodes", builds(fl_network(.demo("edges"))))
+check("network unknown node errors", inherits(try(fl_network(.demo("edges"), nodes = nd[1:3, ]), silent = TRUE), "try-error"))
+check("sankey two stages", builds(fl_sankey(.demo("flow"), c("source", "status"), "n", show_n = FALSE)))
+check("manhattan no label", builds(fl_manhattan(gw)))
+eq("more than five colours are distinct", length(unique(.fl_cat_cols(fl_journal("nature"), letters[1:12]))), 12L)
 
 # ---- no hardcoded hex colours in library code ---------------------------------------------
 src <- unlist(lapply(list.files(file.path(pkg_dir, "R"), "\\.R$", full.names = TRUE), readLines))

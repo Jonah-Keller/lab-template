@@ -5,6 +5,7 @@
 #   data:       demo CSV name in this folder (heatmap.csv is the features x samples matrix)
 #   layout:     single | double;  height: mm
 #   args:       contract arguments (docs/FIGURE_API.md section 3); ~ means NULL / None
+#   extra:      further demo tables passed as arguments, {argument: CSV name}
 #   journal_args: extra arguments for one journal only
 #   Quote the keys and values "y" and "n": the R YAML reader reads them bare as TRUE/FALSE.
 
@@ -105,3 +106,46 @@ calibration:
   layout: single
   height: 80
   args: {}
+dotplot:
+  data: markers
+  layout: single
+  height: 80
+  args: {x: cell_type, "y": gene, size: pct, color: log2fc, sig: fdr, size_title: Cells expressing (%),
+         color_title: log2 fold change}
+embedding:
+  data: cells
+  layout: single
+  height: 75
+  args: {x: umap1, "y": umap2, color: cell_type, xlab: UMAP 1, ylab: UMAP 2}
+spatial_map:
+  data: cells
+  layout: double
+  height: 90
+  args: {x: x_um, "y": y_um, color: expression, scale_bar: 200, color_title: Expression}
+lollipop:
+  data: enrichment
+  layout: single
+  height: 65
+  args: {label: term, value: nes, size: n_genes, sig: fdr, xlab: Normalized enrichment score,
+         size_title: Genes}
+network:
+  data: edges
+  extra: {nodes: nodes}
+  layout: single
+  height: 90
+  args: {source: source, target: target, weight: score, node: node, node_color: module}
+upset:
+  data: membership
+  layout: double
+  height: 80
+  args: {sets: [Proteomics, MRI, Genotype, Cognition], min_cell: 11, ylab: Participants}
+sankey:
+  data: flow
+  layout: single
+  height: 70
+  args: {stages: [source, imaging, status], value: "n", min_cell: 11}
+manhattan:
+  data: gwas
+  layout: double
+  height: 65
+  args: {chrom: chrom, pos: pos, p: p, label: gene}

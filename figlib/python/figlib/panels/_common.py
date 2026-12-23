@@ -43,6 +43,86 @@ def tint(color, f):
     return (r + (1 - r) * f, g + (1 - g) * f, b + (1 - b) * f)
 
 
+def shade(color, f):
+    """Blend a colour toward black by fraction f."""
+    return tuple(c * (1 - f) for c in to_rgb(color))
+
+
+def cat_colors(prof, lvls, palette=None):
+    """level -> colour for any number of levels: the five profile colours, then lighter, then
+    darker versions of them (FIGURE_API.md section 3)."""
+    if palette is not None:
+        return colors(prof, palette, lvls)
+    base = colors(prof)
+    seq = base + [tint(c, 0.45) for c in base] + [shade(c, 0.4) for c in base]
+    return {lv: seq[i % len(seq)] for i, lv in enumerate(lvls)}
+
+
+def sizes(values, smax, vmax=None):
+    """Marker areas proportional to `values` (0 to smax points^2)."""
+    v = np.nan_to_num(np.asarray(values, float))
+    vmax = float(np.max(v)) if vmax is None else vmax
+    return smax * np.clip(v, 0, None) / (vmax or 1)
+
+
+def dot(prof, f):
+    """Marker area for a dot whose diameter is `f` times the text size."""
+    return (f * prof["base_size"]) ** 2
+
+
+def point_cmap(prof, signed, palette=None):
+    """Colours for points on white paper: the low end is a visible tint, not white."""
+    if palette is not None:
+        return palette
+    if signed:
+        return cmap(prof)
+    hi = pal(prof, "primary")
+    return LinearSegmentedColormap.from_list(f"{prof['name']}_pts", [tint(hi, 0.75), hi])
+
+
+def size_breaks(values, n=3):
+    from matplotlib.ticker import MaxNLocator
+    top = float(np.nanmax(np.asarray(values, float)))
+    b = [t for t in MaxNLocator(n).tick_values(0, top) if 0 < t <= top]
+    return b or [top]
+
+
+def size_legend(ax, prof, values, smax, title=""):
+    """Horizontal size key above the axes."""
+    b = size_breaks(values)
+    top = float(np.nanmax(np.asarray(values, float)))
+    h = [ax.scatter([], [], s=smax * t / top, color=pal(prof, "neutral"), lw=0) for t in b]
+    leg = legend(ax, prof, h, [f"{t:g}" for t in b], loc="lower left", bbox_to_anchor=(0, 1.0),
+                 ncol=len(b), title=title or None, columnspacing=1.0, handletextpad=0.3,
+                 borderaxespad=0.2)
+    leg.get_title().set_fontsize(prof["base_size"])
+    leg._legend_box.align = "left"
+    return leg
+
+
+def colorbar(ax, prof, mappable, title=""):
+    cb = ax.figure.colorbar(mappable, ax=ax, fraction=0.05, shrink=0.5, aspect=12, pad=0.02)
+    cb.outline.set_linewidth(lw(prof))
+    cb.ax.tick_params(labelsize=prof["base_size"], width=lw(prof), length=2)
+    if title:
+        cb.set_label(title, fontsize=prof["base_size"])
+    ax._figlib_colorbar = cb
+    return cb
+
+
+def masked(n, min_cell):
+    """(printed text, drawn value) for a count, hiding 1..min_cell-1."""
+    if min_cell and 0 < n < min_cell:
+        return f"<{min_cell}", min_cell
+    return f"{int(n):,}", n
+
+
+def blank(ax):
+    ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+
+
 def cmap(prof, diverging=True):
     """A colormap built from the profile palette (secondary -> white -> primary)."""
     hi = pal(prof, "primary")

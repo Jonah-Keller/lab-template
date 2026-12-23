@@ -59,8 +59,8 @@ def volcano(data, effect="effect", p="p", label=None, fdr=None, n_label=10, thre
     return finish(ax, prof, xlab=xlab, ylab=ylab, title=title)
 
 
-def _repel(ax, texts, max_iter=30):
-    """Nudge labels down (in points) until no two overlap; enough for a dozen labels."""
+def _repel(ax, texts, max_iter=30, up=False):
+    """Nudge labels down, or up (in points), until no two overlap; enough for a dozen labels."""
     fig = ax.figure
     r = fig.canvas.get_renderer()
     placed = []
@@ -71,7 +71,8 @@ def _repel(ax, texts, max_iter=30):
             if hit is None:
                 break
             dx, dy = t.get_position()
-            t.set_position((dx, dy - (bb.y1 - hit.y0 + 1) * 72 / fig.dpi))
+            shift = hit.y1 - bb.y0 + 1 if up else -(bb.y1 - hit.y0 + 1)
+            t.set_position((dx, dy + shift * 72 / fig.dpi))
         placed.append(t.get_window_extent(r))
 
 

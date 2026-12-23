@@ -7,7 +7,8 @@
 
 .fl_panels <- c("forest", "km", "violin", "boxdot", "scatter_fit", "bar_ci", "estimates", "dumbbell",
                 "volcano", "heatmap", "love", "ps_mirror", "spline", "trajectory", "grotta", "consort",
-                "roc", "calibration")
+                "roc", "calibration", "dotplot", "embedding", "spatial_map", "lollipop", "network", "upset",
+                "sankey", "manhattan")
 
 # .fl_sources / .fl_register_source() are defined in 00_registry.R (loaded first).
 

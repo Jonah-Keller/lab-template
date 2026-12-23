@@ -49,6 +49,7 @@ fl_gallery_panels <- function(journal) {
     if (p == "consort") d <- fl_consort_steps(d)
     if (p == "forest") d$group[is.na(d$group)] <- ""
     args <- lapply(c(e$args, e$journal_args[[j]]), function(v) if (is.list(v)) unlist(v) else v)
+    args <- c(args, lapply(e$extra, .example_data))
     plot <- do.call(get(paste0("fl_", p)), c(list(d), args, list(journal = j)))
     list(plot, e$layout, e$height)
   })

@@ -55,6 +55,14 @@ except the KM log-rank P behind `show_p = TRUE`.
 | Trajectory + CI band | `fl_trajectory` | `time, estimate, lower, upper, group` | trajectory.csv |
 | Grotta bars | `fl_grotta` | `group, category, proportion` | ordinal.csv |
 | CONSORT flow | `fl_consort` | `steps` (list of `list(label, n, excluded = list(list(reason, n)))`; `fl_consort_steps(df)` converts consort.csv) | consort.csv |
+| Dot plot | `fl_dotplot` | `x, y, size, color, sig, diverging = TRUE` | markers.csv |
+| Embedding (UMAP) | `fl_embedding` | `x, y, color, label = TRUE` | cells.csv |
+| Spatial map | `fl_spatial_map` | `x, y, color, scale_bar, unit` | cells.csv |
+| Lollipop | `fl_lollipop` | `label, value, size, sig, sort = TRUE` | enrichment.csv |
+| Network | `fl_network` | `source, target, weight, nodes, node_color, layout = "circle"` | edges.csv |
+| UpSet | `fl_upset` | `sets, n_max = 15, min_cell` | membership.csv |
+| Sankey | `fl_sankey` | `stages, value, show_n = TRUE, min_cell` | flow.csv |
+| Manhattan | `fl_manhattan` | `chrom, pos, p, label, gws = 5e-8, cap = 30` | gwas.csv |
 
 Helpers: `fl_use_journal`, `fl_journal`, `fl_theme`, `fl_compose` (patchwork; tags A/B or a/b
 from the profile), `fl_save`, `fmt_p`, `fmt_est_ci`, `fmt_n_pct`.

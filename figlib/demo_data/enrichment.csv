@@ -1,0 +1,11 @@
+term,nes,n_genes,fdr
+Gene set A,2.42,41,0.00133
+Gene set B,2.15,25,0.00369
+Gene set C,1.78,14,0.01407
+Gene set D,1.62,137,0.02548
+Gene set E,1.32,29,0.07674
+Gene set F,0.94,19,0.31099
+Gene set G,-0.99,77,0.25926
+Gene set H,-1.35,135,0.06871
+Gene set I,-1.82,22,0.01235
+Gene set J,-2.08,44,0.00464

@@ -18,6 +18,7 @@ def _load():
     spec = yaml.safe_load((demo_dir() / "examples.yaml").read_text())
     tup = lambda d: {k: tuple(v) if isinstance(v, list) else v for k, v in (d or {}).items()}
     return {p: dict(data=e["data"], layout=e["layout"], height=e["height"], kw=tup(e.get("args")),
+                    extra=e.get("extra") or {},
                     journal_kw={j: tup(a) for j, a in (e.get("journal_args") or {}).items()})
             for p, e in spec.items()}
 
@@ -37,7 +38,7 @@ def draw(panel, journal=None, ax=None):
     if ax is None:
         _, ax = figure(layout=ex["layout"], height_mm=ex["height"], nrows=1, ncols=1,
                        journal=journal)
-    kw = {**ex["kw"], **ex["journal_kw"].get((journal or "").lower(), {})}
+    kw = {**ex["kw"], **{k: load_demo(v) for k, v in ex["extra"].items()}, **ex["journal_kw"].get((journal or "").lower(), {})}
     return getattr(panels, panel)(data_for(panel), journal=journal, ax=ax, **kw)
 
 
@@ -61,5 +62,6 @@ def call_string(panel, lang="python"):
         data = "fl_consort_steps(consort)"
     args = [data] + [f"{k} = {_val(v, r)}" if r else f"{k}={_val(v, r)}"
                      for k, v in ex["kw"].items()]
+    args[1:1] = [f"{k} = {v}" if r else f"{k}={v}" for k, v in ex["extra"].items()]
     fn = f"fl_{panel}" if r else f"panels.{panel}"
     return f"{fn}({', '.join(args)})"

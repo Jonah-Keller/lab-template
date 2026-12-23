@@ -4,17 +4,21 @@
     panels.km(df, time="time", event="event", group="group")
 """
 from .causal import love, ps_mirror, spline
+from .cells import dotplot, embedding, spatial_map
 from .clinical import bar_ci, dumbbell, estimates
 from .forest import forest
 from .groups import boxdot, scatter_fit, violin
 from .km import km, kaplan_meier, logrank_test
+from .links import network, sankey, upset
 from .omics import heatmap, volcano
 from .outcomes import consort, grotta, steps_from_frame, trajectory
 from .prediction import calibration, roc
+from .ranked import lollipop, manhattan
 
 PANELS = ("forest", "km", "violin", "boxdot", "scatter_fit", "bar_ci", "estimates", "dumbbell",
           "volcano", "heatmap", "love", "ps_mirror", "spline", "trajectory", "grotta", "consort",
-          "roc", "calibration")
+          "roc", "calibration", "dotplot", "embedding", "spatial_map", "lollipop", "network", "upset",
+          "sankey", "manhattan")
 
 
 # ---- per-journal dispatch: figlib/styles/<journal>/ may replace a panel with the version from a real paper

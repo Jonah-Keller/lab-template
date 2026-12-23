@@ -24,6 +24,13 @@ Ask (or infer from the plan) the one sentence the figure must support, e.g. "Tre
 | Cohort flow | `consort` |
 | Discrimination of a risk model | `roc` (several scores in one panel, AUC in the legend) |
 | Calibration of predicted risk | `calibration` |
+| Marker genes by cell type, pathway or GSEA results | `dotplot`, `lollipop` |
+| UMAP / t-SNE / PCA of cells or samples | `embedding` |
+| Cells at their tissue position (Xenium, CosMx, Orion) | `spatial_map` |
+| Protein or gene network | `network` |
+| Who has which data; overlap of gene sets | `upset` (participants: `min_cell` = `privacy.min_cell`) |
+| Flow between categories | `sankey` (participants: `min_cell` = `privacy.min_cell`) |
+| GWAS or pQTL along the genome | `manhattan` |
 
 The contract (arguments, defaults) is `vendor/figlib/FIGURE_API.md`; the code is in `vendor/figlib/`.
 

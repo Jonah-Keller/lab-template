@@ -50,6 +50,14 @@ figlib.fmt_n_pct(45, 366)               # '45 (12.3%)'
 | Trajectory | `panels.trajectory(trajectory)` |
 | Grotta bars | `panels.grotta(ordinal)` |
 | CONSORT flow | `panels.consort(consort_df)` or `panels.consort(steps=[{"label": ..., "n": ..., "excluded": [...]}])` |
+| Dot plot | `panels.dotplot(markers, "cell_type", "gene", "pct", "log2fc", sig="fdr")` |
+| Embedding (UMAP) | `panels.embedding(cells, color="cell_type")` |
+| Spatial map | `panels.spatial_map(cells, "x_um", "y_um", "expression", scale_bar=200)` |
+| Lollipop | `panels.lollipop(enrichment, "term", "nes", size="n_genes", sig="fdr")` |
+| Network | `panels.network(edges, weight="score", nodes=nodes, node_color="module")` |
+| UpSet | `panels.upset(membership, sets=[...], min_cell=11)` |
+| Sankey | `panels.sankey(flow, ["source", "imaging", "status"], "n", min_cell=11)` |
+| Manhattan | `panels.manhattan(gwas, label="gene")` |
 
 NEJM-only extras: `from figlib.nejm import add_y_break, auto_y_break, add_difference_bracket`.
 

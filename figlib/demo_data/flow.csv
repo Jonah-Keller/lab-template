@@ -1,0 +1,8 @@
+source,imaging,status,n
+Referred,MRI,Included,140
+Referred,MRI,Excluded,35
+Referred,No MRI,Excluded,45
+Screened,MRI,Included,95
+Screened,MRI,Excluded,25
+Screened,No MRI,Included,6
+Screened,No MRI,Excluded,54

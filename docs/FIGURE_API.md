@@ -47,6 +47,26 @@ Common arguments (all panels): `data`, `journal=None` (None = active profile), `
 | ROC curves (AUC in legend) | `roc` | `fl_roc` | `outcome, score (one column or several), group=None, ci=False, labels=None, digits=3` |
 | Calibration | `calibration` | `fl_calibration` | `outcome, prob, group=None, bins=10, smooth=True, hist=True` |
 | CONSORT / cohort flow | `consort` | `fl_consort` | `steps` (list of `{label, n, excluded: [{reason, n}]}`) |
+| Dot plot (markers, pathways, GSEA) | `dotplot` | `fl_dotplot` | `x, y, size, color, sig=None, alpha=0.05, diverging=True, size_title="", color_title=""` |
+| Embedding (UMAP, t-SNE, PCA) | `embedding` | `fl_embedding` | `x, y, color=None, label=True, point_size=None, color_title=""` |
+| Spatial map of cells | `spatial_map` | `fl_spatial_map` | `x, y, color=None, scale_bar=None, unit="µm", flip_y=True, point_size=None, color_title=""` |
+| Lollipop (ranked effects) | `lollipop` | `fl_lollipop` | `label, value, size=None, sig=None, alpha=0.05, sort=True, size_title=""` |
+| Network | `network` | `fl_network` | `source, target, weight=None, nodes=None, node="node", node_color=None, node_size=None, layout="circle", color_title=""` |
+| UpSet (set overlaps) | `upset` | `fl_upset` | `sets=None, n_max=15, min_cell=None` |
+| Sankey / alluvial | `sankey` | `fl_sankey` | `stages, value, show_n=True, min_cell=None` |
+| Manhattan (GWAS, pQTL) | `manhattan` | `fl_manhattan` | `chrom, pos, p, label=None, gws=5e-8, suggestive=1e-5, cap=30, clump_mb=5` |
+
+Rules for the last eight panels (same in both languages):
+
+- **`dotplot`**: `x` is a column of groups, or numeric (fold enrichment, NES) for a pathway plot. Levels keep the order of the data, first level on top. Dots with `sig` below `alpha` get a dark outline; say so in the caption.
+- **`embedding`, `spatial_map`**: a text `color` column gives one colour per level (named on the clusters with `label=True`, otherwise in a legend). A numeric one gives a light-to-dark primary scale between the 10th and 90th percentiles of the values above 0; cells at 0 or missing are drawn grey underneath. If the column has negative values, the scale is secondary-white-primary, symmetric at the 90th percentile of the absolute values. `spatial_map` keeps x and y on one scale; `scale_bar` is a length in the units of `x`. `point_size` is in each language's own units (matplotlib area, ggplot size). It draws cell coordinates, not microscopy images.
+- **`lollipop`**: colour is the sign of `value`. With `sig`, filled points are below `alpha` and open points are not; say so in the caption.
+- **`network`**: `nodes` is an optional table with one row per node; its row order is the order around the circle. `layout="circle"` is the same in both languages. `"xy"` uses the `x` and `y` columns of `nodes`, for a layout computed elsewhere (networkx, igraph, STRING). Without `node_size`, size is the number of links.
+- **`upset`**: `data` has one row per participant or feature and one 0/1 column per set. Rows in no set are left out.
+- **`sankey`**: one row per combination of `stages` (two or more columns), with its count in `value`.
+- **`min_cell`** (`upset`, `sankey`): counts from 1 to `min_cell - 1` print as "<min_cell", and are drawn at the height of `min_cell`, so the drawing does not give the count away. Pass `privacy.min_cell` from `config/study.yaml` for participant counts. It does not stop a masked count from being worked out from a printed total.
+- **`manhattan`**: P values are capped at 10^-`cap`. With `label`, the top hit of each locus (`clump_mb` megabases) that passes `gws` is named.
+- More than five groups: the profile's five colours, then lighter, then darker versions of them.
 
 Python may add NEJM-only blocks from `nejm_plots` (broken y axis, "Difference at" brackets) under `figlib.nejm`.
 
@@ -67,7 +87,7 @@ A panel call goes to the journal's own version when one exists: `figlib/python/f
 
 ## 6. Demo data and gallery
 
-`figlib/demo_data/` holds small **synthetic** CSVs (no real participants), written by `make_demo_data.py`: `survival`, `subgroups`, `continuous`, `group_means`, `diffexp`, `heatmap` (features x samples matrix), `balance`, `propensity`, `ordinal`, `trajectory`, `spline`, `consort`, `prediction`. `demo_data/examples.yaml` holds one worked call per panel and is read by **both** languages (Python `figlib.examples`, R `make_gallery.R`), so the R and Python gallery images come from the same call on the same data. Change a call there, never in one language. Both galleries render every panel × every journal into `figlib/gallery/{python,R}/<journal>/<panel>.png`, and `figlib/gallery/index.html` shows them side by side.
+`figlib/demo_data/` holds small **synthetic** CSVs (no real participants), written by `make_demo_data.py`: `survival`, `subgroups`, `continuous`, `group_means`, `diffexp`, `heatmap` (features x samples matrix), `balance`, `propensity`, `ordinal`, `trajectory`, `spline`, `consort`, `prediction`, `markers`, `cells`, `enrichment`, `edges`, `nodes`, `membership`, `flow`, `gwas`. `demo_data/examples.yaml` holds one worked call per panel and is read by **both** languages (Python `figlib.examples`, R `make_gallery.R`), so the R and Python gallery images come from the same call on the same data. An entry's `extra` names further demo tables passed as arguments (`nodes` for `network`). Change a call there, never in one language. Both galleries render every panel × every journal into `figlib/gallery/{python,R}/<journal>/<panel>.png`, and `figlib/gallery/index.html` shows them side by side.
 
 ## 7. CortexKit (Python only, Nature Neuroscience)
 
